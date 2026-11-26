@@ -10,16 +10,31 @@ export class ApiError extends Error {
   }
 }
 
+const API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('chefcopilot_token') : null
+  const fullUrl = url.startsWith('http') ? url : `${API_BASE}${url}`
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(options?.headers as Record<string, string> | undefined),
+  }
+
+  if (token && !headers.Authorization) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
+  const response = await fetch(fullUrl, {
     ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
+    headers,
   })
 
   if (!response.ok) {
+    if (response.status === 401 && !url.startsWith('/api/auth/') && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('chefcopilot:unauthorized'))
+    }
+
     let errorMessage = `Error HTTP ${response.status}`
     let errors: Record<string, string[]> | undefined
 

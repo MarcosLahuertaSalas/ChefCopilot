@@ -1,3 +1,4 @@
+using ChefCopilot.Application.Common.Exceptions;
 using ChefCopilot.Application.Common.Interfaces;
 using MediatR;
 
@@ -37,8 +38,7 @@ public class UpdateIngredientCommandHandler : IRequestHandler<UpdateIngredientCo
 
         if (entity == null)
         {
-            // Aquí podríamos lanzar una excepción personalizada como NotFoundException
-            throw new Exception($"El ingrediente con ID {request.Id} no existe.");
+            throw new NotFoundException($"El ingrediente con ID {request.Id} no existe.");
         }
 
         // 2. Le cambiamos los datos

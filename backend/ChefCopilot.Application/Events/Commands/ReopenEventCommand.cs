@@ -1,3 +1,4 @@
+using ChefCopilot.Application.Common.Exceptions;
 using ChefCopilot.Application.Common.Interfaces;
 using ChefCopilot.Domain.Enums;
 using MediatR;
@@ -24,7 +25,7 @@ public class ReopenEventCommandHandler : IRequestHandler<ReopenEventCommand>
         var @event = await _context.Events.FirstOrDefaultAsync(e => e.Id == request.EventId, cancellationToken);
         if (@event == null)
         {
-            throw new Exception($"El banquete con ID {request.EventId} no existe.");
+            throw new NotFoundException($"El banquete con ID {request.EventId} no existe.");
         }
 
         @event.Status = EventStatus.Planned;

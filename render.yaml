@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: chefcopilot-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Jwt__Issuer
+        value: ChefCopilot
+      - key: Jwt__Audience
+        value: ChefCopilotClient
+      - key: Jwt__SecretKey
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://*.vercel.app
+      - key: ConnectionStrings__DefaultConnection
+        sync: false

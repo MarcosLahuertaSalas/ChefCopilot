@@ -3,6 +3,7 @@ import { WarpText } from '../../components/animated/WarpText'
 import { AnimatedContent } from '../../components/animated/AnimatedContent'
 import { JuankiA3D } from '../../components/JuankiA3D'
 import { AuthModal } from '../auth/AuthModal'
+import { authApi } from '../../api/auth'
 import type { User } from '../../types/auth'
 import {
   ArrowUpRight,
@@ -19,15 +20,22 @@ import {
 interface LandingPageProps {
   onEnterApp: () => void
   onUserLoggedIn: (user: User) => void
+  enteringDemo?: boolean
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   onEnterApp,
   onUserLoggedIn,
+  enteringDemo = false,
 }) => {
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
   const [isScrolled, setIsScrolled] = useState(false)
+
+  // Despertar el contenedor de backend en Render silenciosamente al cargar la portada
+  useEffect(() => {
+    authApi.warmup().catch(() => {})
+  }, [])
 
   // Escucha del scroll para alternar entre "DESCUBRE ↘" y "SUBIR ↑"
   useEffect(() => {
@@ -175,9 +183,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="mt-6 flex items-center gap-3">
                 <button
                   onClick={onEnterApp}
-                  className="px-6 py-3 rounded-xl bg-[#5a341e] hover:bg-[#472917] text-white text-xs font-bold shadow-lg shadow-[#5a341e]/20 flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+                  disabled={enteringDemo}
+                  className="px-6 py-3 rounded-xl bg-[#5a341e] hover:bg-[#472917] text-white text-xs font-bold shadow-lg shadow-[#5a341e]/20 flex items-center gap-2 cursor-pointer transition-all active:scale-95 disabled:opacity-60"
                 >
-                  <span>Explorar Demostración</span>
+                  <span>{enteringDemo ? 'Preparando partida culinaria...' : 'Explorar Demostración'}</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </button>
 
@@ -385,9 +394,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="pt-4 flex flex-wrap items-center gap-4">
                 <button
                   onClick={onEnterApp}
-                  className="px-6 py-3.5 rounded-xl bg-[#ffedd7] hover:bg-white text-[#18241d] font-bold text-xs shadow-lg shadow-black/25 flex items-center gap-2 cursor-pointer transition-all hover:scale-[1.02] active:scale-95"
+                  disabled={enteringDemo}
+                  className="px-6 py-3.5 rounded-xl bg-[#ffedd7] hover:bg-white text-[#18241d] font-bold text-xs shadow-lg shadow-black/25 flex items-center gap-2 cursor-pointer transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-60"
                 >
-                  <span>Entrar al Taller de Cocina</span>
+                  <span>{enteringDemo ? 'Preparando partida culinaria...' : 'Entrar al Taller de Cocina'}</span>
                   <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
                 </button>
 

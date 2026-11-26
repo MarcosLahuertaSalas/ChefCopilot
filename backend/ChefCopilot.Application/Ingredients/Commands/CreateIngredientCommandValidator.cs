@@ -14,11 +14,26 @@ public class CreateIngredientCommandValidator : AbstractValidator<CreateIngredie
             .NotEmpty().WithMessage("La unidad de medida es obligatoria (ej: Kg, Litros, Unidades).")
             .MaximumLength(20).WithMessage("La unidad de medida no puede superar los 20 caracteres.");
 
+        RuleFor(v => v.DefaultProvider)
+            .MaximumLength(150).WithMessage("El proveedor no puede superar los 150 caracteres.");
+
+        RuleForEach(v => v.Allergens)
+            .MaximumLength(50).WithMessage("Cada alérgeno no puede superar los 50 caracteres.");
+
         RuleFor(v => v.WastePercentage)
             .InclusiveBetween(0, 100).WithMessage("El porcentaje de desperdicio técnico debe estar entre 0% y 100% (o entre 0 y 1).");
 
         RuleFor(v => v.ReusableWastePercentage)
             .InclusiveBetween(0, 100).WithMessage("El porcentaje de merma aprovechable debe estar entre 0% y 100% (o entre 0 y 1).");
+
+        RuleFor(v => v)
+            .Must(v =>
+            {
+                var normWaste = v.WastePercentage > 1m ? v.WastePercentage / 100m : v.WastePercentage;
+                var normReusable = v.ReusableWastePercentage > 1m ? v.ReusableWastePercentage / 100m : v.ReusableWastePercentage;
+                return normWaste + normReusable < 1.0m;
+            })
+            .WithMessage("La suma de desperdicio neto y merma aprovechable debe ser inferior al 100%.");
 
         RuleFor(v => v.CurrentStock)
             .GreaterThanOrEqualTo(0).WithMessage("El stock actual no puede ser negativo.");

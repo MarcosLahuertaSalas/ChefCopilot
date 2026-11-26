@@ -1,7 +1,13 @@
 export interface DishIngredient {
   ingredientId: string
   ingredientName: string
+  unitOfMeasure: string
   quantity: number
+  wastePercentage: number
+  reusableWastePercentage: number
+  allergens: string[]
+  isVegetarian: boolean
+  isVegan: boolean
 }
 
 export interface Dish {
@@ -9,6 +15,9 @@ export interface Dish {
   name: string
   description: string
   category: string
+  allergens: string[]
+  isVegetarian: boolean
+  isVegan: boolean
   ingredients: DishIngredient[]
 }
 

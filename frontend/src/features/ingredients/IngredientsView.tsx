@@ -2,25 +2,37 @@ import React, { useState, useEffect } from 'react'
 import { ingredientsApi } from '../../api/ingredients'
 import type { Ingredient, CreateIngredientRequest, UpdateIngredientRequest } from '../../types/ingredient'
 import { IngredientModal } from './IngredientModal'
+import { YieldTricolorBar } from '../../components/ui/YieldTricolorBar'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { gooeyToast } from 'goey-toast'
-import { 
-  Plus, 
-  Search, 
-  AlertTriangle, 
-  Scale, 
-  Edit2, 
-  Trash2, 
-  Package, 
-  RefreshCw
+import {
+  Plus,
+  Search,
+  AlertTriangle,
+  Scale,
+  Edit2,
+  Trash2,
+  Package,
+  RefreshCw,
 } from 'lucide-react'
 
-export const IngredientsView: React.FC = () => {
+interface IngredientsViewProps {
+  initialFilter?: 'all' | 'lowStock'
+}
+
+export const IngredientsView: React.FC<IngredientsViewProps> = ({ initialFilter = 'all' }) => {
   const [ingredients, setIngredients] = useState<Ingredient[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
-  const [filterType, setFilterType] = useState<'all' | 'lowStock' | 'byPiece' | 'reusable'>('all')
+  const [filterType, setFilterType] = useState<'all' | 'lowStock' | 'byPiece' | 'reusable'>(initialFilter)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedIngredient, setSelectedIngredient] = useState<Ingredient | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null)
+  const [deleting, setDeleting] = useState(false)
+
+  useEffect(() => {
+    setFilterType(initialFilter)
+  }, [initialFilter])
 
   const loadIngredients = async () => {
     setLoading(true)
@@ -65,31 +77,34 @@ export const IngredientsView: React.FC = () => {
     await loadIngredients()
   }
 
-  const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`¿Eliminar definitivamente "${name}" de la despensa?`)) return
+  const confirmDelete = async () => {
+    if (!deleteTarget) return
+    setDeleting(true)
     try {
-      await ingredientsApi.delete(id)
+      await ingredientsApi.delete(deleteTarget.id)
       gooeyToast.success('Ingrediente eliminado', {
-        description: `"${name}" fue retirado del catálogo.`,
+        description: `"${deleteTarget.name}" fue retirado del catálogo.`,
       })
+      setDeleteTarget(null)
       await loadIngredients()
     } catch (err: unknown) {
       gooeyToast.error('No se pudo eliminar', {
         description: err instanceof Error ? err.message : 'El ingrediente podría estar en uso en alguna receta.',
       })
+    } finally {
+      setDeleting(false)
     }
   }
 
-  // Métricas
   const totalCount = ingredients.length
   const lowStockCount = ingredients.filter(i => i.currentStock <= i.minimumStock).length
   const pieceCount = ingredients.filter(i => i.isPurchasedByPiece).length
   const reusableCount = ingredients.filter(i => i.reusableWastePercentage > 0).length
 
-  // Filtrado
   const filteredIngredients = ingredients.filter(i => {
-    const matchesSearch = i.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          i.defaultProvider.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesSearch =
+      i.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      i.defaultProvider.toLowerCase().includes(searchTerm.toLowerCase())
 
     if (!matchesSearch) return false
 
@@ -106,10 +121,10 @@ export const IngredientsView: React.FC = () => {
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold font-heading text-[#18251e] flex items-center gap-2.5">
             <Scale className="w-7 h-7 text-[#5a341e]" />
-            Despensa & Control de Stock
+            Despensa &amp; Control de Stock
           </h1>
           <p className="text-sm text-[#524d45] mt-1">
-            Gestión técnica de mermas, inventario físico en cámara y rendimiento por piezas enteras.
+            Gestión técnica de mermas con barras visuales, inventario físico en cámara y rendimiento por piezas enteras.
           </p>
         </div>
 
@@ -140,11 +155,13 @@ export const IngredientsView: React.FC = () => {
           <span className="text-[11px] text-[#726e66] mt-1 block">En el almacén culinario</span>
         </div>
 
-        <div className={`p-4 rounded-2xl border transition-colors shadow-sm ${
-          lowStockCount > 0 
-            ? 'bg-rose-50 border-rose-200 text-rose-800' 
-            : 'bg-white border-[#18251e]/10 text-emerald-800'
-        }`}>
+        <div
+          className={`p-4 rounded-2xl border transition-colors shadow-sm ${
+            lowStockCount > 0
+              ? 'bg-rose-50 border-rose-200 text-rose-800'
+              : 'bg-white border-[#18251e]/10 text-emerald-800'
+          }`}
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-[#726e66]">Stock Crítico</span>
             {lowStockCount > 0 && <AlertTriangle className="w-4 h-4 text-rose-600 animate-pulse" />}
@@ -222,7 +239,7 @@ export const IngredientsView: React.FC = () => {
         {loading ? (
           <div className="p-12 text-center text-[#524d45] flex flex-col items-center justify-center gap-3">
             <RefreshCw className="w-6 h-6 animate-spin text-[#5a341e]" />
-            <p className="text-sm font-medium">Consultando despensa en MySQL...</p>
+            <p className="text-sm font-medium">Consultando despensa en cámara...</p>
           </div>
         ) : filteredIngredients.length === 0 ? (
           <div className="p-12 text-center text-[#524d45] flex flex-col items-center justify-center gap-3">
@@ -237,9 +254,9 @@ export const IngredientsView: React.FC = () => {
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-[#18251e]/10 bg-[#ebe4d5]/60 text-[#18251e]/80 text-[11px] uppercase tracking-wider font-bold">
-                  <th className="py-3 px-4">Ingrediente & Proveedor</th>
+                  <th className="py-3 px-4">Ingrediente &amp; Proveedor</th>
                   <th className="py-3 px-4">Stock en Cámara</th>
-                  <th className="py-3 px-4">Desperdicio vs. Reutilizable</th>
+                  <th className="py-3 px-4 min-w-[230px]">Rendimiento &amp; Doble Merma</th>
                   <th className="py-3 px-4">Rendimiento por Pieza</th>
                   <th className="py-3 px-4">Dieta / Alérgenos</th>
                   <th className="py-3 px-4 text-right">Acciones</th>
@@ -248,8 +265,6 @@ export const IngredientsView: React.FC = () => {
               <tbody className="divide-y divide-[#18251e]/8">
                 {filteredIngredients.map(item => {
                   const isLow = item.currentStock <= item.minimumStock
-                  const rawNetWaste = item.wastePercentage <= 1 && item.wastePercentage > 0 ? item.wastePercentage * 100 : item.wastePercentage
-                  const rawReusableWaste = item.reusableWastePercentage <= 1 && item.reusableWastePercentage > 0 ? item.reusableWastePercentage * 100 : item.reusableWastePercentage
 
                   return (
                     <tr key={item.id} className="hover:bg-[#ebe4d5]/25 transition-colors group">
@@ -282,34 +297,24 @@ export const IngredientsView: React.FC = () => {
                           </span>
                         </div>
                         <div className="w-28 h-1.5 bg-[#ebe4d5] rounded-full overflow-hidden mt-1.5 border border-[#18251e]/10">
-                          <div 
+                          <div
                             className={`h-full rounded-full transition-all ${
                               isLow ? 'bg-rose-600' : 'bg-emerald-600'
                             }`}
-                            style={{ 
-                              width: `${Math.min(100, item.minimumStock > 0 ? (item.currentStock / item.minimumStock) * 100 : 100)}%` 
+                            style={{
+                              width: `${Math.min(100, item.minimumStock > 0 ? (item.currentStock / item.minimumStock) * 100 : 100)}%`,
                             }}
                           />
                         </div>
                       </td>
 
-                      {/* Mermas */}
+                      {/* Barra Tricolor de Doble Merma */}
                       <td className="py-3.5 px-4">
-                        <div className="space-y-1">
-                          <div className="text-xs text-[#18251e] flex items-center gap-2">
-                            <span className="text-rose-700 font-medium">🗑 {rawNetWaste.toFixed(0)}% basura</span>
-                            {rawReusableWaste > 0 && (
-                              <span className="text-emerald-700 font-bold">
-                                ♻️ +{rawReusableWaste.toFixed(0)}% aprovechable
-                              </span>
-                            )}
-                          </div>
-                          {rawReusableWaste > 0 && (
-                            <p className="text-[10px] text-[#726e66]">
-                              Subproducto utilizable en caldos / albóndigas
-                            </p>
-                          )}
-                        </div>
+                        <YieldTricolorBar
+                          wastePercentage={item.wastePercentage}
+                          reusableWastePercentage={item.reusableWastePercentage}
+                          compact={true}
+                        />
                       </td>
 
                       {/* Rendimiento por Pieza */}
@@ -343,7 +348,10 @@ export const IngredientsView: React.FC = () => {
                           )}
                           {item.allergens && item.allergens.length > 0 ? (
                             item.allergens.map(a => (
-                              <span key={a} className="px-1.5 py-0.5 rounded text-[10px] bg-[#ebe4d5]/70 text-[#524d45] border border-[#18251e]/10 font-medium">
+                              <span
+                                key={a}
+                                className="px-1.5 py-0.5 rounded text-[10px] bg-amber-50 text-amber-900 border border-amber-200 font-semibold"
+                              >
                                 {a}
                               </span>
                             ))
@@ -364,7 +372,7 @@ export const IngredientsView: React.FC = () => {
                             <Edit2 className="w-4 h-4" />
                           </button>
                           <button
-                            onClick={() => handleDelete(item.id, item.name)}
+                            onClick={() => setDeleteTarget({ id: item.id, name: item.name })}
                             className="p-1.5 rounded-lg text-[#524d45] hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
                             title="Eliminar ingrediente"
                           >
@@ -387,6 +395,17 @@ export const IngredientsView: React.FC = () => {
         ingredient={selectedIngredient}
         onClose={() => setIsModalOpen(false)}
         onSave={handleSave}
+      />
+
+      {/* Diálogo Boutique de Confirmación */}
+      <ConfirmDialog
+        isOpen={deleteTarget !== null}
+        title="Eliminar ingrediente de despensa"
+        description={`¿Seguro que deseas retirar "${deleteTarget?.name || ''}" definitivamente? Si forma parte de alguna receta activa, podría impedir su eliminación.`}
+        confirmLabel="Sí, eliminar"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
       />
     </div>
   )

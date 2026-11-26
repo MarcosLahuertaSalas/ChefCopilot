@@ -1,10 +1,12 @@
 using ChefCopilot.Application.Events.Commands;
 using ChefCopilot.Application.Events.Common;
 using ChefCopilot.Application.Events.Queries;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ChefCopilot.WebApi.Controllers;
 
+[Authorize]
 public class EventsController : BaseController
 {
     [HttpGet]

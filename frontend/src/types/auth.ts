@@ -5,6 +5,8 @@ export interface User {
   restaurantName: string
   role: string
   createdAt: string
+  token?: string
+  isDemo?: boolean
 }
 
 export interface RegisterRequest {
@@ -27,4 +29,6 @@ export interface AuthResponse {
   role: string
   createdAt: string
   message: string
+  token: string
+  expiresAt: string
 }

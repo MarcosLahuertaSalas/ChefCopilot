@@ -1,3 +1,4 @@
+using ChefCopilot.Application.Common.Exceptions;
 using ChefCopilot.Application.Common.Interfaces;
 using ChefCopilot.Application.Events.Common;
 using ChefCopilot.Domain.Entities;
@@ -40,7 +41,7 @@ public class CloseEventCommandHandler : IRequestHandler<CloseEventCommand>
 
         if (@event == null)
         {
-            throw new Exception($"El banquete con ID {request.EventId} no existe.");
+            throw new NotFoundException($"El banquete con ID {request.EventId} no existe.");
         }
 
         // 1. Calculamos las raciones y consumos teóricos de cada plato

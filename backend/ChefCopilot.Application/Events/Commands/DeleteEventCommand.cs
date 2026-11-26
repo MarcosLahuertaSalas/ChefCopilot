@@ -1,3 +1,4 @@
+using ChefCopilot.Application.Common.Exceptions;
 using ChefCopilot.Application.Common.Interfaces;
 using MediatR;
 
@@ -23,7 +24,7 @@ public class DeleteEventCommandHandler : IRequestHandler<DeleteEventCommand>
 
         if (entity == null)
         {
-            throw new Exception($"El evento con ID {request.Id} no existe.");
+            throw new NotFoundException($"El evento con ID {request.Id} no existe.");
         }
 
         _context.Events.Remove(entity);

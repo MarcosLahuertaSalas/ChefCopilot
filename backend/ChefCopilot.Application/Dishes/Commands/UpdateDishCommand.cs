@@ -1,3 +1,4 @@
+using ChefCopilot.Application.Common.Exceptions;
 using ChefCopilot.Application.Common.Interfaces;
 using ChefCopilot.Domain.Entities;
 using MediatR;
@@ -38,7 +39,7 @@ public class UpdateDishCommandHandler : IRequestHandler<UpdateDishCommand>
 
         if (dish == null)
         {
-            throw new Exception($"El plato con ID {request.Id} no existe.");
+            throw new NotFoundException($"El plato con ID {request.Id} no existe.");
         }
 
         dish.Name = request.Name;

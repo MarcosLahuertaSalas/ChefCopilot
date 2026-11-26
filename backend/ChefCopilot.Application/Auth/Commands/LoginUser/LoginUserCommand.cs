@@ -1,4 +1,5 @@
 using ChefCopilot.Application.Auth.Common;
+using ChefCopilot.Application.Common.Exceptions;
 using ChefCopilot.Application.Common.Interfaces;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -15,11 +16,16 @@ public class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, AuthRes
 {
     private readonly IApplicationDbContext _context;
     private readonly IPasswordHasher _passwordHasher;
+    private readonly IJwtTokenGenerator _jwtTokenGenerator;
 
-    public LoginUserCommandHandler(IApplicationDbContext context, IPasswordHasher passwordHasher)
+    public LoginUserCommandHandler(
+        IApplicationDbContext context,
+        IPasswordHasher passwordHasher,
+        IJwtTokenGenerator jwtTokenGenerator)
     {
         _context = context;
         _passwordHasher = passwordHasher;
+        _jwtTokenGenerator = jwtTokenGenerator;
     }
 
     public async Task<AuthResponseDto> Handle(LoginUserCommand request, CancellationToken cancellationToken)
@@ -31,14 +37,16 @@ public class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, AuthRes
 
         if (user == null)
         {
-            throw new Exception("Credenciales incorrectas. Comprueba el correo o la contraseña.");
+            throw new UnauthorizedAppException("Credenciales incorrectas. Comprueba el correo o la contraseña.");
         }
 
         var isPasswordValid = _passwordHasher.VerifyPassword(request.Password, user.PasswordHash);
         if (!isPasswordValid)
         {
-            throw new Exception("Credenciales incorrectas. Comprueba el correo o la contraseña.");
+            throw new UnauthorizedAppException("Credenciales incorrectas. Comprueba el correo o la contraseña.");
         }
+
+        var (token, expiresAt) = _jwtTokenGenerator.GenerateToken(user);
 
         return new AuthResponseDto
         {
@@ -48,6 +56,8 @@ public class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, AuthRes
             RestaurantName = user.RestaurantName,
             Role = user.Role,
             CreatedAt = user.CreatedAt,
+            Token = token,
+            ExpiresAt = expiresAt,
             Message = "Sesión iniciada con éxito."
         };
     }

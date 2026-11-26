@@ -4,13 +4,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ChefCopilot.Application.Dishes.Queries;
 
-// Creamos un DTO para la respuesta y no mandar la base de datos cruda (evitar bucles infinitos al leer JSON)
 public class DishDto
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Category { get; set; } = string.Empty;
+    public List<string> Allergens { get; set; } = new();
+    public bool IsVegetarian { get; set; }
+    public bool IsVegan { get; set; }
     public List<DishIngredientResponseDto> Ingredients { get; set; } = new();
 }
 
@@ -18,7 +20,13 @@ public class DishIngredientResponseDto
 {
     public Guid IngredientId { get; set; }
     public string IngredientName { get; set; } = string.Empty;
+    public string UnitOfMeasure { get; set; } = string.Empty;
     public decimal Quantity { get; set; }
+    public decimal WastePercentage { get; set; }
+    public decimal ReusableWastePercentage { get; set; }
+    public List<string> Allergens { get; set; } = new();
+    public bool IsVegetarian { get; set; }
+    public bool IsVegan { get; set; }
 }
 
 public class GetDishesQuery : IRequest<List<DishDto>> { }
@@ -34,10 +42,10 @@ public class GetDishesQueryHandler : IRequestHandler<GetDishesQuery, List<DishDt
 
     public async Task<List<DishDto>> Handle(GetDishesQuery request, CancellationToken cancellationToken)
     {
-        // Traemos todos los platos y además INCLUIMOS la tabla intermedia y el propio ingrediente
-        return await _context.Dishes
+        var dishes = await _context.Dishes
             .Include(d => d.Ingredients)
-            .ThenInclude(di => di.Ingredient) 
+            .ThenInclude(di => di.Ingredient)
+            .AsNoTracking()
             .Select(d => new DishDto
             {
                 Id = d.Id,
@@ -48,10 +56,30 @@ public class GetDishesQueryHandler : IRequestHandler<GetDishesQuery, List<DishDt
                 {
                     IngredientId = di.IngredientId,
                     IngredientName = di.Ingredient.Name,
-                    Quantity = di.Quantity
+                    UnitOfMeasure = di.Ingredient.UnitOfMeasure,
+                    Quantity = di.Quantity,
+                    WastePercentage = di.Ingredient.WastePercentage,
+                    ReusableWastePercentage = di.Ingredient.ReusableWastePercentage,
+                    Allergens = di.Ingredient.Allergens,
+                    IsVegetarian = di.Ingredient.IsVegetarian,
+                    IsVegan = di.Ingredient.IsVegan
                 }).ToList()
             })
-            .AsNoTracking()
             .ToListAsync(cancellationToken);
+
+        foreach (var dish in dishes)
+        {
+            dish.Allergens = dish.Ingredients
+                .SelectMany(i => i.Allergens ?? Enumerable.Empty<string>())
+                .Where(a => !string.IsNullOrWhiteSpace(a))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(a => a)
+                .ToList();
+
+            dish.IsVegan = dish.Ingredients.Count > 0 && dish.Ingredients.All(i => i.IsVegan);
+            dish.IsVegetarian = dish.Ingredients.Count > 0 && dish.Ingredients.All(i => i.IsVegetarian);
+        }
+
+        return dishes;
     }
 }

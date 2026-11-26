@@ -1,3 +1,4 @@
+using ChefCopilot.Application.Common.Exceptions;
 using ChefCopilot.Application.Common.Interfaces;
 using MediatR;
 
@@ -23,7 +24,7 @@ public class DeleteDishCommandHandler : IRequestHandler<DeleteDishCommand>
 
         if (entity == null)
         {
-            throw new Exception($"El plato con ID {request.Id} no existe.");
+            throw new NotFoundException($"El plato con ID {request.Id} no existe.");
         }
 
         _context.Dishes.Remove(entity);

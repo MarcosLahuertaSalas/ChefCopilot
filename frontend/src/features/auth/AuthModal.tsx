@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { authApi } from '../../api/auth'
 import type { User } from '../../types/auth'
 import { gooeyToast } from 'goey-toast'
@@ -25,7 +25,48 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  useEffect(() => {
+    setMode(initialMode)
+    setError(null)
+  }, [initialMode, isOpen])
+
   if (!isOpen) return null
+
+  const completeAuth = (res: Awaited<ReturnType<typeof authApi.login>>, isDemo: boolean) => {
+    try {
+      localStorage.setItem('chefcopilot_token', res.token)
+    } catch {
+      // Ignorar error de storage
+    }
+
+    onSuccess({
+      userId: res.userId,
+      email: res.email,
+      fullName: res.fullName,
+      restaurantName: res.restaurantName,
+      role: res.role,
+      createdAt: res.createdAt,
+      token: res.token,
+      isDemo,
+    })
+    onClose()
+  }
+
+  const handleDemoAccess = async () => {
+    setError(null)
+    setLoading(true)
+    try {
+      const res = await authApi.demoLogin()
+      gooeyToast.success('Modo Demostración activo', {
+        description: 'Cocina de prueba precargada y lista para explorar.',
+      })
+      completeAuth(res, true)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'No se pudo iniciar el modo demo.')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -56,14 +97,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           description: `Cuenta creada con éxito para ${res.fullName}.`,
         })
 
-        onSuccess({
-          userId: res.userId,
-          email: res.email,
-          fullName: res.fullName,
-          restaurantName: res.restaurantName,
-          role: res.role,
-          createdAt: res.createdAt,
-        })
+        completeAuth(res, false)
       } else {
         const res = await authApi.login({
           email: email.trim(),
@@ -74,16 +108,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           description: `Bienvenido de nuevo, ${res.fullName}.`,
         })
 
-        onSuccess({
-          userId: res.userId,
-          email: res.email,
-          fullName: res.fullName,
-          restaurantName: res.restaurantName,
-          role: res.role,
-          createdAt: res.createdAt,
-        })
+        completeAuth(res, false)
       }
-      onClose()
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message)
@@ -232,7 +258,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-4 py-3 rounded-xl bg-[#5a341e] hover:bg-[#472917] text-white font-bold text-sm shadow-md shadow-[#5a341e]/20 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98 disabled:opacity-50"
+            className="w-full mt-2 py-3 rounded-xl bg-[#5a341e] hover:bg-[#472917] text-white font-bold text-sm shadow-md shadow-[#5a341e]/20 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98 disabled:opacity-50"
           >
             {loading ? (
               <span>Cargando...</span>
@@ -247,6 +273,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <span>Crear Cuenta de Chef</span>
               </>
             )}
+          </button>
+
+          <button
+            type="button"
+            disabled={loading}
+            onClick={handleDemoAccess}
+            className="w-full py-2.5 rounded-xl bg-[#ebe4d5]/70 hover:bg-[#ebe4d5] border border-[#18251e]/15 text-xs font-bold text-[#18251e] flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#5a341e]" />
+            <span>Entrar con Cocina Demo en 1 clic</span>
           </button>
         </form>
 

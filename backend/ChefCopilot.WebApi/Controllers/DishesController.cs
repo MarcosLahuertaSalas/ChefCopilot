@@ -1,9 +1,11 @@
 using ChefCopilot.Application.Dishes.Commands;
 using ChefCopilot.Application.Dishes.Queries;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ChefCopilot.WebApi.Controllers;
 
+[Authorize]
 public class DishesController : BaseController
 {
     [HttpGet]

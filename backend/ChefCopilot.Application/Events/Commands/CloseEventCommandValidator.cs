@@ -9,6 +9,9 @@ public class CloseEventCommandValidator : AbstractValidator<CloseEventCommand>
         RuleFor(v => v.EventId)
             .NotEmpty().WithMessage("El ID del evento es obligatorio para registrar el cierre.");
 
+        RuleFor(v => v.PostMortemNotes)
+            .MaximumLength(1000).WithMessage("Las notas de cierre no pueden superar los 1000 caracteres.");
+
         RuleForEach(v => v.Items).ChildRules(item =>
         {
             item.RuleFor(i => i.IngredientId)
@@ -19,6 +22,9 @@ public class CloseEventCommandValidator : AbstractValidator<CloseEventCommand>
 
             item.RuleFor(i => i.ActualReusableQuantity)
                 .GreaterThanOrEqualTo(0).WithMessage("La cantidad de subproducto real rescatado no puede ser negativa.");
+
+            item.RuleFor(i => i.Notes)
+                .MaximumLength(500).WithMessage("Las notas por ingrediente no pueden superar los 500 caracteres.");
         });
     }
 }

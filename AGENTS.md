@@ -11,10 +11,11 @@
 
 ## 2. Stack Tecnológico
 
-### Backend (.NET 9)
+### Backend (.NET 10)
 - **Arquitectura**: Clean Architecture + Vertical Slices con patrón CQRS.
 - **Mediador**: MediatR 14.
-- **Acceso a Datos**: Entity Framework Core 9 con MySQL 8.0 (en Docker, puerto `3307`).
+- **Acceso a Datos**: Entity Framework Core 9 + Pomelo MySQL 9 con MySQL 8.0 (en Docker, puerto `3307`).
+- **Seguridad**: JWT Bearer (`HMACSHA256`), `[Authorize]` en controladores de negocio, `RateLimiter` en `/api/auth/*`, política CORS explícita, `dotnet user-secrets` para desarrollo local y cabeceras HTTP defensivas en `ExceptionHandlingMiddleware`.
 - **Validaciones**: FluentValidation 12 integrado en el pipeline de MediatR (`ValidationBehavior.cs`).
 - **Manejo de Errores**: `ExceptionHandlingMiddleware` devolviendo `HttpValidationProblemDetails` (RFC 7807) en código 400.
 - **Documentación Interactiva**: Scalar UI en `http://localhost:5236/scalar/v1`.
@@ -85,9 +86,11 @@
 - **Regla del Chef para Piezas Enteras**: Calcula las piezas a pedir usando el rendimiento mínimo garantizado ($\lceil \frac{\text{Raciones}}{\text{MinPortionsPerPiece}} \rceil$), y calcula el colchón de seguridad de raciones extra para tranquilidad de la cocina.
 
 ### Frontend Completo por Features (React 19 + Tailwind v4 + Gooey Toast)
-- `src/features/ingredients/`: Despensa con tabla de stock, avisos de bajo mínimo, desglose de mermas y modal reactivo.
-- `src/features/dishes/`: Recetario interactivo con asignación de porciones y fichas técnicas.
-- `src/features/events/`: Planificador de banquetes y visor de la lista de compra en tiempo real con alertas, botón para copiar pedido formateado y opción de imprimir.
+- `src/features/dashboard/KitchenOverview.tsx`: Vista guía inicial **Pase de Hoy** con flujo en 3 pasos (`① Despensa → ② Recetario → ③ Banquetes`), resumen del próximo servicio y radar de stock crítico en cámara.
+- `src/features/ingredients/`: Despensa con barras visuales tricolor de doble merma (`YieldTricolorBar`), avisos de bajo mínimo y modal reactivo.
+- `src/features/dishes/`: Recetario interactivo con badges automáticos de alérgenos y dietas heredadas de ingredientes, gramajes con unidad y modal de Ficha de Pase editorial.
+- `src/features/events/`: Planificador organizado en 3 sub-vistas limpias (*Pase de Sala & Menús*, *Pedido por Proveedor* con envío directo a WhatsApp y *Cierre & Auditoría Real*), más hoja oficial A4 para `@media print` y diálogos de confirmación boutique (`ConfirmDialog`).
+- **Autenticación & Modo Demo**: `POST /api/auth/login`, `/register` y `/api/auth/demo` emitiendo JWT Bearer; el botón *"Explorar Demostración"* inicia sesión demo automática con dataset gastronómico inicial si la BD está vacía.
 - Estética gastronómica boutique unificada con la Landing Page (Lino Culinario `#f4efe6`, Tinta Carbón `#18251e`, Terracota `#5a341e`, Verde Bosque `#18241d`, Superficies `#ebe4d5`).
 - Probado y verificado en navegador con `browser_subagent`.
 
