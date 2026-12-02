@@ -212,10 +212,10 @@ export const EventModal: React.FC<EventModalProps> = ({
   const menuDishes = availableDishes.filter(d => selectedDishIds.includes(d.id))
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#18251e]/60 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-3xl bg-[#fdfbf7] border border-[#18251e]/15 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#18251e]/60 backdrop-blur-sm animate-fade-in">
+      <div className="w-full max-w-3xl bg-[#fdfbf7] border border-[#18251e]/15 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Encabezado */}
-        <div className="px-6 py-4 border-b border-[#18251e]/10 flex items-center justify-between bg-[#ebe4d5]/60">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#18251e]/10 flex items-center justify-between bg-[#ebe4d5]/60">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#5a341e]/10 border border-[#5a341e]/20 flex items-center justify-center text-[#5a341e]">
               <Calendar className="w-4 h-4" />
@@ -238,7 +238,7 @@ export const EventModal: React.FC<EventModalProps> = ({
         </div>
 
         {/* Formulario */}
-        <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-6 flex-1">
+        <form onSubmit={handleSubmit} className="overflow-y-auto p-4 sm:p-6 space-y-5 sm:space-y-6 flex-1">
           {error && (
             <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2.5 shadow-sm">
               <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
@@ -425,9 +425,9 @@ export const EventModal: React.FC<EventModalProps> = ({
                     key={idx}
                     className="p-4 rounded-2xl bg-white border border-[#18251e]/15 shadow-sm space-y-3 relative group"
                   >
-                    <div className="flex items-center justify-between gap-2 border-b border-[#18251e]/8 pb-2.5">
-                      <div className="flex items-center gap-2 flex-1">
-                        <span className="w-5 h-5 rounded-full bg-[#5a341e]/10 text-[#5a341e] font-bold text-[10px] flex items-center justify-center">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#18251e]/8 pb-2.5">
+                      <div className="flex items-center gap-2 flex-1 min-w-[160px]">
+                        <span className="w-5 h-5 rounded-full bg-[#5a341e]/10 text-[#5a341e] font-bold text-[10px] flex items-center justify-center shrink-0">
                           {idx + 1}
                         </span>
                         <input
@@ -436,7 +436,7 @@ export const EventModal: React.FC<EventModalProps> = ({
                           value={req.requirementName}
                           onChange={e => handleUpdateRequirement(idx, 'requirementName', e.target.value)}
                           placeholder="Condición (ej: Celíaco, Vegano, Alergia a nueces)"
-                          className="font-bold text-sm text-[#18251e] bg-transparent border-b border-transparent hover:border-[#18251e]/20 focus:border-[#5a341e] focus:outline-none flex-1 py-0.5"
+                          className="font-bold text-sm text-[#18251e] bg-transparent border-b border-transparent hover:border-[#18251e]/20 focus:border-[#5a341e] focus:outline-none flex-1 min-w-0 py-0.5"
                         />
                       </div>
 
@@ -528,22 +528,22 @@ export const EventModal: React.FC<EventModalProps> = ({
         </form>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-[#18251e]/10 flex items-center justify-between gap-3 bg-[#ebe4d5]/60">
-          <div className="text-xs text-[#524d45]">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[#18251e]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#ebe4d5]/60">
+          <div className="text-xs text-[#524d45] text-center sm:text-left">
             <strong className="text-[#18251e]">{standardGuests}</strong> comensales ({netStandardGuests} estándar + {totalSpecialGuests} especiales)
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-sm font-bold text-[#524d45] hover:text-[#18251e] hover:bg-[#18251e]/5 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl text-sm font-bold text-[#524d45] hover:text-[#18251e] hover:bg-[#18251e]/5 transition-colors cursor-pointer text-center"
             >
               Cancelar
             </button>
             <button
               onClick={handleSubmit}
               disabled={loading}
-              className="px-5 py-2 rounded-xl bg-[#5a341e] hover:bg-[#472917] text-white font-bold text-sm shadow-md shadow-[#5a341e]/20 transition-all cursor-pointer disabled:opacity-50 active:scale-95"
+              className="px-5 py-2.5 sm:py-2 rounded-xl bg-[#5a341e] hover:bg-[#472917] text-white font-bold text-sm shadow-md shadow-[#5a341e]/20 transition-all cursor-pointer disabled:opacity-50 active:scale-95 text-center"
             >
               {loading ? 'Calculando...' : event ? 'Actualizar Banquete' : 'Crear y Calcular Escandallo'}
             </button>

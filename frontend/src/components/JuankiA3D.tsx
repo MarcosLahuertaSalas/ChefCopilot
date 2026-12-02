@@ -332,11 +332,11 @@ export const JuankiA3D: React.FC<JuankiA3DProps> = ({
 
   return (
     <div
-      className={`relative select-none w-full h-[470px] flex flex-col items-center justify-center ${className}`}
+      className={`relative select-none w-full h-[310px] sm:h-[400px] lg:h-[470px] flex flex-col items-center justify-center ${className}`}
     >
       {/* Bocadillo de Diálogo Interactivo "¡Hola Chef!" */}
       {bubbleOpen && (
-        <div className="absolute -top-4 sm:-top-8 left-1/2 -translate-x-1/2 sm:left-4 sm:translate-x-0 z-30 w-72 sm:w-80 bg-[#fffcf7] border border-[#18251e]/20 rounded-2xl p-4 shadow-2xl shadow-[#18251e]/15 animate-in fade-in zoom-in-95 duration-200">
+        <div className="absolute top-0 sm:-top-8 left-1/2 -translate-x-1/2 sm:left-4 sm:translate-x-0 z-30 w-[min(calc(100vw-2rem),20rem)] bg-[#fffcf7] border border-[#18251e]/20 rounded-2xl p-3.5 sm:p-4 shadow-2xl shadow-[#18251e]/15 animate-in fade-in zoom-in-95 duration-200">
           {/* Cabecera del Bocadillo */}
           <div className="flex items-center justify-between pb-2 border-b border-[#18251e]/10">
             <div className="flex items-center gap-2">
@@ -383,7 +383,7 @@ export const JuankiA3D: React.FC<JuankiA3DProps> = ({
           </div>
 
           {/* Colita triangular del bocadillo apuntando hacia la cazuela */}
-          <div className="absolute -bottom-2 left-12 w-4 h-4 bg-[#fffcf7] border-b border-r border-[#18251e]/20 rotate-45" />
+          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 sm:left-12 sm:translate-x-0 w-4 h-4 bg-[#fffcf7] border-b border-r border-[#18251e]/20 rotate-45" />
         </div>
       )}
 
@@ -394,7 +394,7 @@ export const JuankiA3D: React.FC<JuankiA3DProps> = ({
             setBubbleOpen(true)
             setJumpCount(c => c + 1)
           }}
-          className="absolute top-2 left-4 sm:left-6 z-30 px-3.5 py-1.5 rounded-full bg-[#fffcf7] hover:bg-white text-[#18251e] border border-[#18251e]/15 shadow-md text-[11px] font-bold flex items-center gap-2 cursor-pointer transition-all hover:scale-105 active:scale-95 group"
+          className="absolute top-1 left-2 sm:top-2 sm:left-6 z-30 px-3.5 py-1.5 rounded-full bg-[#fffcf7] hover:bg-white text-[#18251e] border border-[#18251e]/15 shadow-md text-[11px] font-bold flex items-center gap-2 cursor-pointer transition-all hover:scale-105 active:scale-95 group"
           title="Haz clic para hablar con JuankiA"
         >
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -464,7 +464,7 @@ export const JuankiA3D: React.FC<JuankiA3DProps> = ({
 
       {/* Leyenda limpia sin recuadro */}
       {showBadge && (
-        <div className="w-full flex items-center justify-between px-2 pt-1 text-xs text-[#1c2826]/75 font-semibold tracking-wider pointer-events-none">
+        <div className="w-full flex flex-wrap items-center justify-center sm:justify-between gap-1 px-2 pt-1 text-center sm:text-left text-xs text-[#1c2826]/75 font-semibold tracking-wider pointer-events-none">
           <span className="text-[10px] tracking-[0.2em] font-bold uppercase text-[#1c2826]/50">
             Haz clic en JuankiA
           </span>

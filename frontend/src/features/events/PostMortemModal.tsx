@@ -137,17 +137,17 @@ export const PostMortemModal: React.FC<PostMortemModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#18251e]/60 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-4xl bg-[#fdfbf7] border border-[#18251e]/15 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#18251e]/60 backdrop-blur-sm animate-fade-in">
+      <div className="w-full max-w-4xl bg-[#fdfbf7] border border-[#18251e]/15 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Encabezado */}
-        <div className="px-6 py-4 border-b border-[#18251e]/10 flex items-center justify-between bg-[#ebe4d5]/60">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#5a341e]/10 border border-[#5a341e]/20 flex items-center justify-center text-[#5a341e]">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#18251e]/10 flex items-center justify-between gap-3 bg-[#ebe4d5]/60">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[#5a341e]/10 border border-[#5a341e]/20 flex items-center justify-center text-[#5a341e] shrink-0">
               <Scale className="w-4 h-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold font-heading text-[#18251e]">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base sm:text-lg font-bold font-heading text-[#18251e]">
                   Auditoría Post-Servicio & Mermas Reales
                 </h2>
                 <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#5a341e]/10 text-[#5a341e] border border-[#5a341e]/20 uppercase tracking-wider">
@@ -174,7 +174,7 @@ export const PostMortemModal: React.FC<PostMortemModalProps> = ({
             <p className="text-sm font-medium">Cargando escandallos teóricos para auditoría...</p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-6 flex-1">
+          <form onSubmit={handleSubmit} className="overflow-y-auto p-4 sm:p-6 space-y-5 sm:space-y-6 flex-1">
             {error && (
               <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2.5 shadow-sm">
                 <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
@@ -317,7 +317,7 @@ export const PostMortemModal: React.FC<PostMortemModalProps> = ({
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
                         {/* Merma Inútil (Basura) */}
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold uppercase tracking-wider text-rose-800 flex items-center justify-between h-4">
+                          <label className="text-[10px] font-bold uppercase tracking-wider text-rose-800 flex flex-wrap items-center justify-between gap-1 min-h-4">
                             <span>Merma Descartada (Basura)</span>
                             <span className="text-[#726e66] font-normal font-mono">
                               Previsto: {item.plannedWasteQuantity} {item.unitOfMeasure} ({plannedWastePct.toFixed(0)}%)
@@ -343,7 +343,7 @@ export const PostMortemModal: React.FC<PostMortemModalProps> = ({
 
                         {/* Subproducto Reutilizable */}
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 flex items-center justify-between h-4">
+                          <label className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 flex flex-wrap items-center justify-between gap-1 min-h-4">
                             <span>Subproducto Rescatado</span>
                             <span className="text-[#726e66] font-normal font-mono">
                               Previsto: {item.plannedReusableQuantity} {item.unitOfMeasure}
@@ -369,7 +369,7 @@ export const PostMortemModal: React.FC<PostMortemModalProps> = ({
 
                         {/* Checkbox para actualizar la despensa */}
                         <div className="space-y-1 sm:col-span-2 lg:col-span-1">
-                          <label className="text-[10px] font-bold uppercase tracking-wider text-[#5a341e] flex items-center justify-between h-4">
+                          <label className="text-[10px] font-bold uppercase tracking-wider text-[#5a341e] flex flex-wrap items-center justify-between gap-1 min-h-4">
                             <span className="flex items-center gap-1">
                               <Database className="w-3 h-3 text-[#5a341e]" />
                               Calibrar Despensa
@@ -414,22 +414,22 @@ export const PostMortemModal: React.FC<PostMortemModalProps> = ({
         )}
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-[#18251e]/10 flex items-center justify-between gap-3 bg-[#ebe4d5]/60">
-          <div className="text-xs text-[#524d45]">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[#18251e]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#ebe4d5]/60">
+          <div className="text-xs text-[#524d45] text-center sm:text-left">
             Al guardar, el banquete cambiará su estado a <strong className="text-[#18251e]">Finalizado</strong>.
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-sm font-bold text-[#524d45] hover:text-[#18251e] hover:bg-[#18251e]/5 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl text-sm font-bold text-[#524d45] hover:text-[#18251e] hover:bg-[#18251e]/5 transition-colors cursor-pointer text-center"
             >
               Cancelar
             </button>
             <button
               onClick={handleSubmit}
               disabled={saving || loading}
-              className="px-5 py-2 rounded-xl bg-[#18241d] hover:bg-[#111a14] text-white font-bold text-sm shadow-md shadow-[#18241d]/20 transition-all cursor-pointer disabled:opacity-50 active:scale-95 flex items-center gap-2"
+              className="px-5 py-2.5 sm:py-2 rounded-xl bg-[#18241d] hover:bg-[#111a14] text-white font-bold text-sm shadow-md shadow-[#18241d]/20 transition-all cursor-pointer disabled:opacity-50 active:scale-95 flex items-center justify-center gap-2"
             >
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
               {saving ? 'Guardando Auditoría...' : 'Cerrar Banquete & Guardar Auditoría'}

@@ -138,10 +138,10 @@ export const DishModal: React.FC<DishModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#18251e]/60 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-2xl bg-[#fdfbf7] border border-[#18251e]/15 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#18251e]/60 backdrop-blur-sm animate-fade-in">
+      <div className="w-full max-w-2xl bg-[#fdfbf7] border border-[#18251e]/15 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Encabezado */}
-        <div className="px-6 py-4 border-b border-[#18251e]/10 flex items-center justify-between bg-[#ebe4d5]/60">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#18251e]/10 flex items-center justify-between bg-[#ebe4d5]/60">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#5a341e]/10 border border-[#5a341e]/20 flex items-center justify-center text-[#5a341e]">
               <UtensilsCrossed className="w-4 h-4" />
@@ -159,7 +159,7 @@ export const DishModal: React.FC<DishModalProps> = ({
         </div>
 
         {/* Formulario */}
-        <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-6 flex-1">
+        <form onSubmit={handleSubmit} className="overflow-y-auto p-4 sm:p-6 space-y-5 sm:space-y-6 flex-1">
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
@@ -247,9 +247,9 @@ export const DishModal: React.FC<DishModalProps> = ({
                   return (
                     <div
                       key={idx}
-                      className="p-3 bg-[#ebe4d5]/40 border border-[#18251e]/10 rounded-2xl flex items-center gap-3"
+                      className="p-3 bg-[#ebe4d5]/40 border border-[#18251e]/10 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-2.5"
                     >
-                      <div className="flex-1">
+                      <div className="w-full sm:flex-1 min-w-0">
                         <select
                           value={line.ingredientId}
                           onChange={e => handleUpdateLine(idx, 'ingredientId', e.target.value)}
@@ -263,27 +263,29 @@ export const DishModal: React.FC<DishModalProps> = ({
                         </select>
                       </div>
 
-                      <div className="w-32 flex items-center gap-1.5">
-                        <input
-                          type="number"
-                          min="0.001"
-                          step="0.005"
-                          value={line.quantity}
-                          onChange={e => handleUpdateLine(idx, 'quantity', e.target.value)}
-                          onFocus={e => e.target.select()}
-                          className="w-full px-2.5 py-2 bg-white border border-[#18251e]/15 rounded-xl text-sm font-mono font-bold text-[#18251e] text-right focus:outline-none focus:border-[#5a341e] shadow-sm"
-                        />
-                        <span className="text-xs text-[#726e66] shrink-0 font-bold">{unit}</span>
-                      </div>
+                      <div className="flex items-center justify-between sm:justify-end gap-2">
+                        <div className="flex items-center gap-1.5 flex-1 sm:w-32 sm:flex-none">
+                          <input
+                            type="number"
+                            min="0.001"
+                            step="0.005"
+                            value={line.quantity}
+                            onChange={e => handleUpdateLine(idx, 'quantity', e.target.value)}
+                            onFocus={e => e.target.select()}
+                            className="w-full px-2.5 py-2 bg-white border border-[#18251e]/15 rounded-xl text-sm font-mono font-bold text-[#18251e] text-right focus:outline-none focus:border-[#5a341e] shadow-sm"
+                          />
+                          <span className="text-xs text-[#726e66] shrink-0 font-bold">{unit}</span>
+                        </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveLine(idx)}
-                        className="p-2 text-[#726e66] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
-                        title="Quitar ingrediente"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveLine(idx)}
+                          className="p-2 text-[#726e66] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
+                          title="Quitar ingrediente"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
                   )
                 })}
@@ -293,7 +295,7 @@ export const DishModal: React.FC<DishModalProps> = ({
         </form>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-[#18251e]/10 flex items-center justify-end gap-3 bg-[#ebe4d5]/60">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[#18251e]/10 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 bg-[#ebe4d5]/60">
           <button
             type="button"
             onClick={onClose}

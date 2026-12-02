@@ -74,38 +74,38 @@ export const JuankiAChatWidget: React.FC = () => {
   }, [messages, isOpen])
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 select-none">
+    <div className="fixed bottom-20 right-3.5 lg:bottom-6 lg:right-6 z-40 select-none">
       {/* Botón Flotante Activo cuando el chat está cerrado */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="group relative flex items-center gap-3 px-4 py-3 rounded-2xl bg-white border border-[#18251e]/15 shadow-xl shadow-[#18251e]/10 hover:border-[#5a341e]/50 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+          className="group relative flex items-center gap-2 sm:gap-3 px-3 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-white border border-[#18251e]/15 shadow-xl shadow-[#18251e]/10 hover:border-[#5a341e]/50 hover:scale-105 active:scale-95 transition-all cursor-pointer"
         >
           {/* Mini Avatar JuankiA */}
-          <div className="w-10 h-10 relative flex items-center justify-center">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 relative flex items-center justify-center">
             <img src="/juankia-logo.png" alt="JuankiA" className="w-full h-full object-contain filter drop-shadow-sm" />
             <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white animate-pulse" />
           </div>
 
           <div className="text-left">
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-extrabold text-[#18251e] tracking-wide font-heading">
+              <span className="hidden sm:inline text-xs font-extrabold text-[#18251e] tracking-wide font-heading">
                 JuankiA
               </span>
               <span className="px-1.5 py-0.5 rounded-full bg-[#5a341e]/10 text-[#5a341e] text-[9px] font-bold">
                 IA
               </span>
             </div>
-            <p className="text-[10px] text-[#726e66]">Asistente de Cocina</p>
+            <p className="hidden sm:block text-[10px] text-[#726e66]">Asistente de Cocina</p>
           </div>
 
-          <Sparkles className="w-4 h-4 text-[#5a341e] group-hover:rotate-12 transition-transform" />
+          <Sparkles className="hidden sm:block w-4 h-4 text-[#5a341e] group-hover:rotate-12 transition-transform" />
         </button>
       )}
 
       {/* Ventana de Conversación con JuankiA */}
       {isOpen && (
-        <div className="w-80 sm:w-96 h-[540px] bg-[#fdfbf7] border border-[#18251e]/15 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
+        <div className="fixed inset-x-3 bottom-20 top-16 sm:inset-auto sm:bottom-6 sm:right-6 sm:w-96 sm:h-[540px] z-50 bg-[#fdfbf7] border border-[#18251e]/15 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
           {/* Encabezado con JuankiA animado */}
           <div className="p-4 bg-[#ebe4d5]/70 border-b border-[#18251e]/10 flex items-center justify-between">
             <div className="flex items-center gap-3">

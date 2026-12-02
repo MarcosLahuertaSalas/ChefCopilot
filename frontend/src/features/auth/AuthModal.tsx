@@ -122,10 +122,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#18251e]/60 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-md bg-[#fdfbf7] border border-[#18251e]/15 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#18251e]/60 backdrop-blur-sm animate-fade-in">
+      <div className="w-full max-w-md bg-[#fdfbf7] border border-[#18251e]/15 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] overflow-y-auto">
         {/* Encabezado */}
-        <div className="px-6 pt-6 pb-4 flex items-center justify-between border-b border-[#18251e]/10 bg-[#ebe4d5]/60">
+        <div className="px-4 sm:px-6 pt-5 sm:pt-6 pb-3.5 sm:pb-4 flex items-center justify-between border-b border-[#18251e]/10 bg-[#ebe4d5]/60">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-[#5a341e] flex items-center justify-center shadow-md shadow-[#5a341e]/20">
               <ChefHat className="w-5 h-5 text-white stroke-[2.2]" />
@@ -174,7 +174,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </div>
 
         {/* Formulario */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
               {error}

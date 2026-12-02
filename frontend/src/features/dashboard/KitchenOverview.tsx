@@ -96,9 +96,9 @@ export const KitchenOverview: React.FC<KitchenOverviewProps> = ({
   })
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-6 sm:space-y-8 animate-fade-in">
       {/* Cabecera Editorial de Bienvenida */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 bg-white border border-[#18251e]/10 rounded-3xl p-6 sm:p-8 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 bg-white border border-[#18251e]/10 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-sm">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ebe4d5]/80 border border-[#18251e]/10 text-[11px] font-bold uppercase tracking-widest text-[#5a341e]">
             <Sparkles className="w-3.5 h-3.5" />
@@ -122,9 +122,9 @@ export const KitchenOverview: React.FC<KitchenOverviewProps> = ({
       </div>
 
       {/* Flujo Culinario en 3 Pasos Interactivos */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
         {/* Paso 1: Despensa */}
-        <div className="p-6 rounded-3xl bg-white border border-[#18251e]/10 shadow-sm hover:border-[#5a341e]/40 transition-all flex flex-col justify-between gap-4">
+        <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-[#18251e]/10 shadow-sm hover:border-[#5a341e]/40 transition-all flex flex-col justify-between gap-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-1 rounded-lg bg-[#ebe4d5] text-[#5a341e] font-mono text-xs font-extrabold">
@@ -172,7 +172,7 @@ export const KitchenOverview: React.FC<KitchenOverviewProps> = ({
         </div>
 
         {/* Paso 2: Recetario */}
-        <div className="p-6 rounded-3xl bg-white border border-[#18251e]/10 shadow-sm hover:border-[#5a341e]/40 transition-all flex flex-col justify-between gap-4">
+        <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-[#18251e]/10 shadow-sm hover:border-[#5a341e]/40 transition-all flex flex-col justify-between gap-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-1 rounded-lg bg-[#ebe4d5] text-[#5a341e] font-mono text-xs font-extrabold">
@@ -208,7 +208,7 @@ export const KitchenOverview: React.FC<KitchenOverviewProps> = ({
         </div>
 
         {/* Paso 3: Banquetes */}
-        <div className="p-6 rounded-3xl bg-[#18241d] text-[#ffedd7] shadow-md flex flex-col justify-between gap-4">
+        <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-[#18241d] text-[#ffedd7] shadow-md flex flex-col justify-between gap-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-1 rounded-lg bg-white/10 text-[#ffedd7] font-mono text-xs font-extrabold">
@@ -245,9 +245,9 @@ export const KitchenOverview: React.FC<KitchenOverviewProps> = ({
       </div>
 
       {/* Bloque Inferior: Próximo Servicio + Radar de Cámara */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
         {/* Próximo Banquete en Agenda (8 cols) */}
-        <div className="lg:col-span-8 bg-white border border-[#18251e]/10 rounded-3xl p-6 shadow-sm flex flex-col justify-between gap-5">
+        <div className="lg:col-span-8 bg-white border border-[#18251e]/10 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm flex flex-col justify-between gap-5">
           {loading ? (
             <div className="py-12 flex flex-col items-center justify-center gap-2 text-[#524d45]">
               <RefreshCw className="w-6 h-6 animate-spin text-[#5a341e]" />
@@ -287,8 +287,8 @@ export const KitchenOverview: React.FC<KitchenOverviewProps> = ({
               {featuredShoppingList && (
                 <div className="space-y-4">
                   {/* Barra Visual de Reparto de Comensales */}
-                  <div className="p-4 rounded-2xl bg-[#f4efe6]/70 border border-[#18251e]/10 space-y-2">
-                    <div className="flex items-center justify-between text-xs font-bold text-[#18251e]">
+                  <div className="p-3.5 sm:p-4 rounded-2xl bg-[#f4efe6]/70 border border-[#18251e]/10 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold text-[#18251e]">
                       <span className="flex items-center gap-1.5">
                         <Users className="w-4 h-4 text-[#5a341e]" />
                         Reparto de Sala ({featuredShoppingList.guests} comensales)
@@ -389,7 +389,7 @@ export const KitchenOverview: React.FC<KitchenOverviewProps> = ({
         </div>
 
         {/* Radar de Cámara Frigorífica (4 cols) */}
-        <div className="lg:col-span-4 bg-white border border-[#18251e]/10 rounded-3xl p-6 shadow-sm flex flex-col justify-between gap-4">
+        <div className="lg:col-span-4 bg-white border border-[#18251e]/10 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-[#18251e] flex items-center gap-2">

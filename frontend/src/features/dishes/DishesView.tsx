@@ -148,7 +148,7 @@ export const DishesView: React.FC = () => {
           />
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 bg-[#ebe4d5]/70 border border-[#18251e]/10 rounded-xl self-start sm:self-auto overflow-x-auto shadow-inner">
+        <div className="w-full sm:w-auto flex items-center gap-1.5 p-1 bg-[#ebe4d5]/70 border border-[#18251e]/10 rounded-xl overflow-x-auto no-scrollbar shadow-inner">
           {categories.map(cat => (
             <button
               key={cat}
@@ -186,7 +186,7 @@ export const DishesView: React.FC = () => {
             return (
               <div
                 key={dish.id}
-                className="p-5 rounded-3xl bg-white border border-[#18251e]/10 hover:border-[#5a341e]/40 transition-all flex flex-col justify-between group shadow-sm hover:shadow-md"
+                className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border border-[#18251e]/10 hover:border-[#5a341e]/40 transition-all flex flex-col justify-between group shadow-sm hover:shadow-md"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2">
@@ -313,9 +313,9 @@ export const DishesView: React.FC = () => {
 
       {/* Modal de Ficha de Pase Editorial */}
       {previewDish && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#18251e]/55 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-2xl max-h-[88vh] bg-[#fdfbf7] border border-[#18251e]/15 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
-            <div className="px-6 py-4 bg-[#ebe4d5]/70 border-b border-[#18251e]/10 flex items-start justify-between gap-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#18251e]/55 backdrop-blur-sm animate-fade-in">
+          <div className="w-full max-w-2xl max-h-[88vh] bg-[#fdfbf7] border border-[#18251e]/15 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#ebe4d5]/70 border-b border-[#18251e]/10 flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#5a341e] text-white">
@@ -347,7 +347,7 @@ export const DishesView: React.FC = () => {
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-5">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-5">
               {/* Alérgenos */}
               <div className="p-3.5 rounded-2xl bg-[#ebe4d5]/40 border border-[#18251e]/10 flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#18251e]">Alérgenos del plato:</span>
@@ -389,7 +389,7 @@ export const DishesView: React.FC = () => {
               </div>
             </div>
 
-            <div className="px-6 py-3.5 bg-[#ebe4d5]/50 border-t border-[#18251e]/10 flex justify-end gap-2">
+            <div className="px-4 sm:px-6 py-3.5 bg-[#ebe4d5]/50 border-t border-[#18251e]/10 flex justify-end gap-2">
               <button
                 onClick={() => {
                   const dishToEdit = previewDish

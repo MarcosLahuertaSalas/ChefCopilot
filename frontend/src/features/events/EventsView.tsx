@@ -332,13 +332,13 @@ export const EventsView: React.FC<EventsViewProps> = ({ initialEventId = null })
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Selector lateral de eventos */}
-          <div className="no-print lg:col-span-1 space-y-3">
+          {/* Selector lateral (desktop) / carrusel horizontal (móvil) de eventos */}
+          <div className="no-print lg:col-span-1 space-y-2.5">
             <span className="text-xs font-bold uppercase tracking-wider text-[#726e66] block px-1">
               Eventos Programados ({events.length})
             </span>
 
-            <div className="space-y-2 max-h-[70vh] overflow-y-auto pr-1">
+            <div className="flex lg:flex-col gap-2.5 overflow-x-auto pb-1 no-scrollbar lg:max-h-[70vh] lg:overflow-y-auto lg:pr-1">
               {events.map(evt => {
                 const isSelected = evt.id === selectedEventId
                 const dateStr = new Date(evt.eventDate).toLocaleDateString('es-ES', {
@@ -353,7 +353,7 @@ export const EventsView: React.FC<EventsViewProps> = ({ initialEventId = null })
                   <div
                     key={evt.id}
                     onClick={() => handleSelectEvent(evt)}
-                    className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex flex-col gap-2 shadow-sm ${
+                    className={`min-w-[235px] sm:min-w-[260px] lg:min-w-0 shrink-0 p-3.5 rounded-2xl border cursor-pointer transition-all flex flex-col gap-2 shadow-sm ${
                       isSelected
                         ? 'bg-[#5a341e]/10 border-[#5a341e]/50 shadow-md shadow-[#5a341e]/10'
                         : 'bg-white border-[#18251e]/10 hover:border-[#5a341e]/30'
@@ -433,7 +433,7 @@ export const EventsView: React.FC<EventsViewProps> = ({ initialEventId = null })
             ) : (
               <>
                 {/* Cabecera Ejecutiva del Evento */}
-                <div className="no-print p-6 rounded-3xl bg-white border border-[#18251e]/10 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="no-print p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-[#18251e]/10 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       {isCompleted ? (
@@ -486,29 +486,31 @@ export const EventsView: React.FC<EventsViewProps> = ({ initialEventId = null })
                 </div>
 
                 {/* Control Segmentado de 3 Sub-vistas */}
-                <div className="no-print flex flex-wrap items-center gap-1.5 p-1.5 bg-[#ebe4d5]/80 border border-[#18251e]/10 rounded-2xl shadow-inner">
+                <div className="no-print grid grid-cols-3 gap-1 p-1.5 bg-[#ebe4d5]/80 border border-[#18251e]/10 rounded-2xl shadow-inner">
                   <button
                     onClick={() => setSubTab('pass')}
-                    className={`flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                    className={`py-2.5 px-2 sm:px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
                       subTab === 'pass'
                         ? 'bg-white text-[#18251e] shadow-sm border border-[#18251e]/10'
                         : 'text-[#524d45] hover:text-[#18251e]'
                     }`}
                   >
-                    <UtensilsCrossed className="w-4 h-4 text-[#5a341e]" />
-                    <span>🍽 Pase de Sala &amp; Menús</span>
+                    <UtensilsCrossed className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#5a341e] shrink-0" />
+                    <span className="sm:hidden">Pase</span>
+                    <span className="hidden sm:inline">Pase de Sala &amp; Menús</span>
                   </button>
 
                   <button
                     onClick={() => setSubTab('orders')}
-                    className={`flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                    className={`py-2.5 px-2 sm:px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
                       subTab === 'orders'
                         ? 'bg-white text-[#18251e] shadow-sm border border-[#18251e]/10'
                         : 'text-[#524d45] hover:text-[#18251e]'
                     }`}
                   >
-                    <ShoppingCart className="w-4 h-4 text-[#5a341e]" />
-                    <span>🛒 Pedido por Proveedor</span>
+                    <ShoppingCart className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#5a341e] shrink-0" />
+                    <span className="sm:hidden">Pedidos</span>
+                    <span className="hidden sm:inline">Pedido por Proveedor</span>
                     {shoppingList.totalStockAlerts > 0 && (
                       <span className="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-mono">
                         {shoppingList.totalStockAlerts}
@@ -518,14 +520,15 @@ export const EventsView: React.FC<EventsViewProps> = ({ initialEventId = null })
 
                   <button
                     onClick={() => setSubTab('audit')}
-                    className={`flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                    className={`py-2.5 px-2 sm:px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
                       subTab === 'audit'
                         ? 'bg-white text-[#18251e] shadow-sm border border-[#18251e]/10'
                         : 'text-[#524d45] hover:text-[#18251e]'
                     }`}
                   >
-                    <Scale className="w-4 h-4 text-[#5a341e]" />
-                    <span>⚖️ Cierre &amp; Auditoría Real</span>
+                    <Scale className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#5a341e] shrink-0" />
+                    <span className="sm:hidden">Auditoría</span>
+                    <span className="hidden sm:inline">Cierre &amp; Auditoría Real</span>
                   </button>
                 </div>
 
@@ -610,15 +613,61 @@ export const EventsView: React.FC<EventsViewProps> = ({ initialEventId = null })
                     )}
 
                     {/* Ficha de Pase de Partida */}
-                    <div className="bg-white border border-[#18251e]/10 rounded-3xl overflow-hidden shadow-sm">
-                      <div className="px-6 py-3.5 border-b border-[#18251e]/10 bg-[#ebe4d5]/60 flex items-center justify-between">
+                    <div className="bg-white border border-[#18251e]/10 rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm">
+                      <div className="px-4 sm:px-6 py-3.5 border-b border-[#18251e]/10 bg-[#ebe4d5]/60 flex items-center justify-between">
                         <span className="text-xs font-bold uppercase tracking-wider text-[#18251e] flex items-center gap-2">
                           <UtensilsCrossed className="w-4 h-4 text-[#5a341e]" />
                           Ficha de Pase de Partida ({shoppingList.dishBreakdown.length} recetas)
                         </span>
                       </div>
 
-                      <div className="overflow-x-auto">
+                      {/* Vista Tarjetas Móvil (< md) */}
+                      <div className="md:hidden divide-y divide-[#18251e]/10">
+                        {shoppingList.dishBreakdown.map(dish => (
+                          <div key={dish.dishId} className="p-4 space-y-2">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <div className="font-bold text-sm text-[#18251e]">{dish.dishName}</div>
+                                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                  <span className="text-[11px] text-[#726e66]">{dish.category}</span>
+                                  {dish.isMenuDish ? (
+                                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#18251e]/8 text-[#18251e]">
+                                      Menú Principal
+                                    </span>
+                                  ) : (
+                                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#5a341e]/10 text-[#5a341e] border border-[#5a341e]/20">
+                                      Sustituto Especial
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <span className="text-lg font-extrabold font-mono text-[#5a341e] block leading-none">
+                                  {dish.totalPortionsToCook} rac.
+                                </span>
+                                {dish.isMenuDish && dish.substitutedOutPortions > 0 && (
+                                  <span className="text-[10px] text-[#726e66] font-mono">
+                                    ({dish.standardPortions}-{dish.substitutedOutPortions})
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            {dish.specialRequirementNotes.length > 0 && (
+                              <div className="pt-1.5 border-t border-[#18251e]/8 space-y-1 text-xs text-[#524d45]">
+                                {dish.specialRequirementNotes.map((note, idx) => (
+                                  <div key={idx} className="flex items-center gap-1.5">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#5a341e] shrink-0" />
+                                    <span>{note}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Vista Tabla Desktop (>= md) */}
+                      <div className="hidden md:block overflow-x-auto">
                         <table className="w-full text-left border-collapse text-sm">
                           <thead>
                             <tr className="border-b border-[#18251e]/10 bg-[#ebe4d5]/30 text-[#18251e]/75 text-[11px] uppercase tracking-wider font-bold">
@@ -814,19 +863,19 @@ export const EventsView: React.FC<EventsViewProps> = ({ initialEventId = null })
                                 </div>
                               </div>
 
-                              <div className="px-4 py-3 bg-[#ebe4d5]/40 border-t border-[#18251e]/10 flex items-center gap-2">
+                              <div className="px-4 py-3 bg-[#ebe4d5]/40 border-t border-[#18251e]/10 flex flex-wrap items-center gap-2">
                                 <button
                                   onClick={() => handleCopyProvider(provider, items)}
-                                  className="flex-1 py-2 rounded-xl bg-white hover:bg-[#ebe4d5] border border-[#18251e]/15 text-xs font-bold text-[#18251e] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                                  className="flex-1 min-w-[120px] py-2 px-2.5 rounded-xl bg-white hover:bg-[#ebe4d5] border border-[#18251e]/15 text-[11px] sm:text-xs font-bold text-[#18251e] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                                 >
-                                  <Copy className="w-3.5 h-3.5 text-[#5a341e]" />
+                                  <Copy className="w-3.5 h-3.5 text-[#5a341e] shrink-0" />
                                   <span>Copiar proveedor</span>
                                 </button>
                                 <button
                                   onClick={() => handleWhatsAppProvider(provider, items)}
-                                  className="flex-1 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-sm"
+                                  className="flex-1 min-w-[140px] py-2 px-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-sm"
                                 >
-                                  <MessageCircle className="w-3.5 h-3.5" />
+                                  <MessageCircle className="w-3.5 h-3.5 shrink-0" />
                                   <span>Enviar por WhatsApp</span>
                                 </button>
                               </div>
@@ -835,8 +884,77 @@ export const EventsView: React.FC<EventsViewProps> = ({ initialEventId = null })
                         })}
                       </div>
                     ) : (
-                      <div className="bg-white border border-[#18251e]/10 rounded-3xl overflow-hidden shadow-sm">
-                        <div className="overflow-x-auto">
+                      <div className="bg-white border border-[#18251e]/10 rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm">
+                        {/* Vista Tarjetas Técnicas Móvil (< md) */}
+                        <div className="md:hidden divide-y divide-[#18251e]/10">
+                          {shoppingList.items.map(item => {
+                            const needsBuy =
+                              item.quantityToBuy > 0 ||
+                              (item.isPurchasedByPiece && (item.piecesToBuy ?? 0) > 0)
+                            return (
+                              <div
+                                key={item.ingredientId}
+                                className={`p-4 space-y-2.5 ${item.isLowStockAlert ? 'bg-rose-50/50' : ''}`}
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <div className="font-bold text-sm text-[#18251e] flex items-center gap-1.5">
+                                      <span className="truncate">{item.ingredientName}</span>
+                                      {item.isLowStockAlert && (
+                                        <span className="w-2 h-2 rounded-full bg-rose-600 animate-pulse shrink-0" />
+                                      )}
+                                    </div>
+                                    <div className="text-[11px] text-[#524d45]">
+                                      Prov.: <strong>{item.defaultProvider}</strong> · Neto:{' '}
+                                      <span className="font-mono font-bold text-[#18251e]">
+                                        {item.totalNetQuantity} {item.unitOfMeasure}
+                                      </span>
+                                    </div>
+                                  </div>
+
+                                  <div className="text-right shrink-0">
+                                    {item.isPurchasedByPiece ? (
+                                      <span className="inline-block px-2.5 py-1 rounded-lg text-xs font-bold bg-[#5a341e]/10 text-[#5a341e] border border-[#5a341e]/25">
+                                        {item.piecesToBuy} Piezas
+                                      </span>
+                                    ) : needsBuy ? (
+                                      <span className="text-sm font-extrabold font-mono text-[#5a341e]">
+                                        {item.quantityToBuy} {item.unitOfMeasure}
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center gap-1 text-emerald-800 font-bold text-xs">
+                                        <CheckCircle2 className="w-3.5 h-3.5" />
+                                        Cubierto
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <YieldTricolorBar
+                                  wastePercentage={item.wastePercentage}
+                                  reusableWastePercentage={item.reusableWastePercentage}
+                                  grossKg={item.totalGrossQuantityRequired}
+                                  unit={item.unitOfMeasure}
+                                  compact={true}
+                                />
+
+                                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#726e66] pt-1">
+                                  <span className="font-mono">
+                                    Cámara: {item.currentStock} {item.unitOfMeasure} (mín. {item.minimumStock})
+                                  </span>
+                                  {item.isPurchasedByPiece && item.minPortionsPerPiece && (
+                                    <span className="font-bold text-[#5a341e]">
+                                      {item.minPortionsPerPiece}–{item.maxPortionsPerPiece ?? item.minPortionsPerPiece} rac./pza
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
+
+                        {/* Vista Tabla Técnica Desktop (>= md) */}
+                        <div className="hidden md:block overflow-x-auto">
                           <table className="w-full text-left border-collapse text-sm">
                             <thead>
                               <tr className="border-b border-[#18251e]/10 bg-[#ebe4d5]/40 text-[#18251e]/75 text-[11px] uppercase tracking-wider font-bold">
@@ -971,7 +1089,7 @@ export const EventsView: React.FC<EventsViewProps> = ({ initialEventId = null })
                   <div className="no-print space-y-5 animate-fade-in">
                     {isCompleted && postMortemReport ? (
                       <>
-                        <div className="p-6 rounded-3xl bg-white border border-[#18251e]/10 shadow-sm space-y-5">
+                        <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-[#18251e]/10 shadow-sm space-y-5">
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
                               <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 block">

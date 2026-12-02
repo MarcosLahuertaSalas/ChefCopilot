@@ -165,36 +165,36 @@ export default function App() {
       <GooeyToaster position="bottom-right" />
 
       {/* Barra superior artesanal gastronómica */}
-      <header className="no-print border-b border-[#18251e]/10 bg-[#f4efe6]/90 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-3.5">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <header className="no-print border-b border-[#18251e]/10 bg-[#f4efe6]/90 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-2.5 sm:py-3.5">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
           {/* Logo y Botón para volver al Inicio */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={() => setViewMode('landing')}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white hover:bg-[#ebe4d5] border border-[#18251e]/15 text-xs font-bold text-[#18251e] transition-all cursor-pointer group shadow-sm active:scale-95"
+              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white hover:bg-[#ebe4d5] border border-[#18251e]/15 text-xs font-bold text-[#18251e] transition-all cursor-pointer group shadow-sm active:scale-95 shrink-0"
               title="Volver a la portada de inicio"
             >
-              <div className="w-7 h-7 flex items-center justify-center">
+              <div className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center">
                 <img src="/juankia-logo.png" alt="JuankiA" className="w-full h-full object-contain" />
               </div>
               <Home className="w-3.5 h-3.5 text-[#5a341e] group-hover:-translate-x-0.5 transition-transform" />
               <span className="hidden sm:inline">Inicio</span>
             </button>
 
-            <div className="h-6 w-px bg-[#18251e]/15" />
+            <div className="h-6 w-px bg-[#18251e]/15 hidden sm:block" />
 
-            <div>
-              <span className="text-lg font-extrabold tracking-tight font-heading text-[#18251e] flex items-center gap-1">
+            <div className="min-w-0">
+              <span className="text-base sm:text-lg font-extrabold tracking-tight font-heading text-[#18251e] flex items-center gap-0.5 truncate">
                 CHEF<span className="text-[#5a341e]">COPILOT</span>
               </span>
-              <p className="text-[9px] text-[#726e66] font-bold tracking-[0.2em] uppercase">
+              <p className="hidden sm:block text-[9px] text-[#726e66] font-bold tracking-[0.2em] uppercase truncate">
                 {currentUser?.restaurantName || 'Taller Culinario Profesional'}
               </p>
             </div>
           </div>
 
-          {/* Navegación Guiada: Pase de Hoy -> ① Despensa -> ② Recetario -> ③ Banquetes */}
-          <nav className="flex items-center p-1 bg-[#ebe4d5]/70 border border-[#18251e]/10 rounded-2xl shadow-inner overflow-x-auto">
+          {/* Navegación Guiada Desktop */}
+          <nav className="hidden lg:flex items-center p-1 bg-[#ebe4d5]/70 border border-[#18251e]/10 rounded-2xl shadow-inner">
             <button
               onClick={() => setActiveTab('overview')}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
@@ -256,7 +256,7 @@ export default function App() {
           </nav>
 
           {/* Perfil del Chef / Modo Demo */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             {currentUser?.isDemo ? (
               <div className="flex items-center gap-2">
                 <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold">
@@ -265,14 +265,15 @@ export default function App() {
                 </span>
                 <button
                   onClick={() => setAuthModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#5a341e] hover:bg-[#472917] text-xs font-bold text-white transition-all cursor-pointer shadow-md shadow-[#5a341e]/20 active:scale-95"
+                  className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-[#5a341e] hover:bg-[#472917] text-xs font-bold text-white transition-all cursor-pointer shadow-md shadow-[#5a341e]/20 active:scale-95 whitespace-nowrap"
                 >
                   <LogIn className="w-3.5 h-3.5" />
-                  <span>Iniciar Sesión Chef</span>
+                  <span className="sm:hidden">Entrar</span>
+                  <span className="hidden sm:inline">Iniciar Sesión Chef</span>
                 </button>
               </div>
             ) : currentUser ? (
-              <div className="flex items-center gap-2.5 bg-white border border-[#18251e]/15 px-3 py-1.5 rounded-xl shadow-sm">
+              <div className="flex items-center gap-2 bg-white border border-[#18251e]/15 px-2.5 sm:px-3 py-1.5 rounded-xl shadow-sm">
                 <div className="w-7 h-7 rounded-lg bg-[#5a341e] flex items-center justify-center text-white font-bold text-xs shadow-sm">
                   {currentUser.fullName.charAt(0).toUpperCase()}
                 </div>
@@ -295,7 +296,7 @@ export default function App() {
             ) : (
               <button
                 onClick={() => setAuthModalOpen(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#5a341e] hover:bg-[#472917] text-xs font-bold text-white transition-all cursor-pointer shadow-md shadow-[#5a341e]/20 active:scale-95"
+                className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-[#5a341e] hover:bg-[#472917] text-xs font-bold text-white transition-all cursor-pointer shadow-md shadow-[#5a341e]/20 active:scale-95"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Acceso Chef</span>
@@ -306,7 +307,7 @@ export default function App() {
       </header>
 
       {/* Contenido Principal según Pestaña */}
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-8 w-full">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-8 pb-24 lg:pb-8 w-full">
         {activeTab === 'overview' && (
           <KitchenOverview
             restaurantName={currentUser?.restaurantName}
@@ -327,13 +328,77 @@ export default function App() {
         {activeTab === 'events' && <EventsView initialEventId={focusedEventId} />}
       </main>
 
+      {/* Barra de Navegación Inferior Fija para Móvil y Tablet (< lg) */}
+      <nav className="no-print lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#fdfbf7]/95 backdrop-blur-md border-t border-[#18251e]/12 px-2 pt-1.5 pb-safe shadow-[0_-4px_20px_rgba(24,37,30,0.08)]">
+        <div className="grid grid-cols-4 gap-1 max-w-lg mx-auto">
+          <button
+            onClick={() => setActiveTab('overview')}
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+              activeTab === 'overview'
+                ? 'bg-[#5a341e] text-white shadow-sm'
+                : 'text-[#524d45] hover:bg-[#ebe4d5]/60'
+            }`}
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>Hoy</span>
+          </button>
+
+          <button
+            onClick={() => {
+              setIngredientsFilter('all')
+              setActiveTab('ingredients')
+            }}
+            className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+              activeTab === 'ingredients'
+                ? 'bg-[#18241d] text-white shadow-sm'
+                : 'text-[#524d45] hover:bg-[#ebe4d5]/60'
+            }`}
+          >
+            <Scale className="w-4 h-4" />
+            <span>Despensa</span>
+            {lowStockCount > 0 && (
+              <span className="absolute top-1 right-3 px-1 min-w-[16px] h-4 rounded-full bg-rose-600 text-white text-[9px] font-mono flex items-center justify-center">
+                {lowStockCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => setActiveTab('dishes')}
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+              activeTab === 'dishes'
+                ? 'bg-[#5a341e] text-white shadow-sm'
+                : 'text-[#524d45] hover:bg-[#ebe4d5]/60'
+            }`}
+          >
+            <UtensilsCrossed className="w-4 h-4" />
+            <span>Recetario</span>
+          </button>
+
+          <button
+            onClick={() => {
+              setFocusedEventId(null)
+              setActiveTab('events')
+            }}
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+              activeTab === 'events'
+                ? 'bg-[#18241d] text-white shadow-sm'
+                : 'text-[#524d45] hover:bg-[#ebe4d5]/60'
+            }`}
+          >
+            <Calendar className="w-4 h-4" />
+            <span>Banquetes</span>
+          </button>
+        </div>
+      </nav>
+
       {/* Mascota y Asistente IA Flotante JuankiA */}
       <div className="no-print">
         <JuankiAChatWidget />
       </div>
 
       {/* Footer Editorial Gastronómico */}
-      <footer className="no-print border-t border-[#18251e]/10 bg-[#ebe4d5]/50 py-6 px-6 text-center text-xs text-[#524d45]">
+      <footer className="no-print border-t border-[#18251e]/10 bg-[#ebe4d5]/50 py-6 pb-24 lg:pb-6 px-6 text-center text-xs text-[#524d45]">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <span className="font-medium">ChefCopilot · Plataforma de Ingeniería Culinaria y Escandallos para Alta Cocina</span>
           <span className="text-[11px] text-[#726e66]">Fórmula de Doble Merma Técnica &amp; Rendimiento por Piezas Enteras</span>

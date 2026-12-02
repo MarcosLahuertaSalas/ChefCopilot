@@ -198,7 +198,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({ initialFilter 
           />
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 bg-[#ebe4d5]/70 border border-[#18251e]/10 rounded-xl self-start sm:self-auto overflow-x-auto shadow-inner">
+        <div className="w-full sm:w-auto flex flex-wrap items-center gap-1.5 p-1 bg-[#ebe4d5]/70 border border-[#18251e]/10 rounded-xl shadow-inner">
           <button
             onClick={() => setFilterType('all')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
@@ -234,7 +234,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({ initialFilter 
         </div>
       </div>
 
-      {/* Tabla / Lista de Ingredientes */}
+      {/* Tabla Desktop / Tarjetas Móviles de Ingredientes */}
       <div className="bg-white border border-[#18251e]/10 rounded-2xl overflow-hidden shadow-sm">
         {loading ? (
           <div className="p-12 text-center text-[#524d45] flex flex-col items-center justify-center gap-3">
@@ -250,8 +250,116 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({ initialFilter 
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
+          <>
+            {/* Vista Móvil en Tarjetas (< md) */}
+            <div className="md:hidden divide-y divide-[#18251e]/10">
+              {filteredIngredients.map(item => {
+                const isLow = item.currentStock <= item.minimumStock
+                return (
+                  <div key={item.id} className="p-4 space-y-3">
+                    {/* Cabecera Tarjeta */}
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-bold text-sm text-[#18251e] flex flex-wrap items-center gap-1.5">
+                          <span>{item.name}</span>
+                          {isLow && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
+                              <span className="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse" />
+                              Bajo Mínimo
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs text-[#524d45] flex items-center gap-1.5 mt-0.5">
+                          <span>{item.defaultProvider || 'Sin proveedor'}</span>
+                          <span>•</span>
+                          <span className="font-mono font-semibold text-[#5a341e]">{item.unitOfMeasure}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          onClick={() => handleOpenEdit(item)}
+                          className="p-2 rounded-lg text-[#524d45] hover:text-[#5a341e] hover:bg-[#18251e]/5 transition-colors cursor-pointer"
+                          title="Editar ingrediente"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => setDeleteTarget({ id: item.id, name: item.name })}
+                          className="p-2 rounded-lg text-[#524d45] hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
+                          title="Eliminar ingrediente"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Stock en Cámara */}
+                    <div className="p-3 rounded-xl bg-[#f4efe6]/70 border border-[#18251e]/8 space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-[#726e66] font-semibold">Stock en cámara</span>
+                        <span className={`font-mono font-bold ${isLow ? 'text-rose-700' : 'text-[#18251e]'}`}>
+                          {Number.isInteger(item.currentStock) ? item.currentStock : item.currentStock.toFixed(2)} {item.unitOfMeasure}{' '}
+                          <span className="text-[11px] font-normal text-[#726e66]">
+                            (mín. {Number.isInteger(item.minimumStock) ? item.minimumStock : item.minimumStock.toFixed(2)})
+                          </span>
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 bg-[#ebe4d5] rounded-full overflow-hidden border border-[#18251e]/10">
+                        <div
+                          className={`h-full rounded-full transition-all ${isLow ? 'bg-rose-600' : 'bg-emerald-600'}`}
+                          style={{
+                            width: `${Math.min(100, item.minimumStock > 0 ? (item.currentStock / item.minimumStock) * 100 : 100)}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Barra Tricolor de Doble Merma */}
+                    <YieldTricolorBar
+                      wastePercentage={item.wastePercentage}
+                      reusableWastePercentage={item.reusableWastePercentage}
+                      compact={true}
+                    />
+
+                    {/* Pieza Entera + Dietas / Alérgenos */}
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      {item.isPurchasedByPiece && item.minPortionsPerPiece && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#5a341e]/10 text-[#5a341e] border border-[#5a341e]/20">
+                          🥩 {item.minPortionsPerPiece}–{item.maxPortionsPerPiece ?? item.minPortionsPerPiece} rac./pza
+                        </span>
+                      )}
+                      {item.isVegan && (
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                          Vegano
+                        </span>
+                      )}
+                      {!item.isVegan && item.isVegetarian && (
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                          Vegetariano
+                        </span>
+                      )}
+                      {item.allergens && item.allergens.length > 0 ? (
+                        item.allergens.map(a => (
+                          <span
+                            key={a}
+                            className="px-1.5 py-0.5 rounded text-[10px] bg-amber-50 text-amber-900 border border-amber-200 font-semibold"
+                          >
+                            {a}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-[11px] text-[#726e66] italic">Sin alérgenos</span>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* Vista Desktop en Tabla (>= md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-[#18251e]/10 bg-[#ebe4d5]/60 text-[#18251e]/80 text-[11px] uppercase tracking-wider font-bold">
                   <th className="py-3 px-4">Ingrediente &amp; Proveedor</th>
@@ -386,6 +494,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({ initialFilter 
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 
