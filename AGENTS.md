@@ -176,6 +176,10 @@
    - Conectar el widget interactivo `JuankiAChatWidget.tsx` a un endpoint de streaming en tiempo real (Server-Sent Events / SSE o WebSockets).
    - Prompt de sistema especializado como Sous-Chef Ejecutivo: experto en conversiones de unidades culinarias, puntos de cocción, sustitución de alérgenos y rescate de mermas.
 
+3. **Migración a Infraestructura Propia en AWS + CI/CD en GitHub Actions**:
+   - Sustituir el despliegue temporal actual (**Render + Aiven MySQL**) por arquitectura propia y duradera en **AWS** (ej. RDS MySQL / EC2 o ECS Fargate / App Runner según capa gratuita o presupuesto).
+   - Configurar un flujo automatizado de **CI/CD en GitHub Actions** (build, tests, análisis de seguridad/errores y despliegue continuo hacia AWS y Vercel).
+
 ---
 
 ## 5. Cómo levantar el entorno en un PC nuevo 🚀

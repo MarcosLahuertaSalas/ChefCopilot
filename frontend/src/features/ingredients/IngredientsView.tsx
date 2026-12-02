@@ -198,10 +198,10 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({ initialFilter 
           />
         </div>
 
-        <div className="w-full sm:w-auto flex flex-wrap items-center gap-1.5 p-1 bg-[#ebe4d5]/70 border border-[#18251e]/10 rounded-xl shadow-inner">
+        <div className="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-1 p-1 bg-[#ebe4d5]/70 border border-[#18251e]/10 rounded-xl shadow-inner overflow-x-auto no-scrollbar">
           <button
             onClick={() => setFilterType('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+            className={`px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
               filterType === 'all' ? 'bg-[#18241d] text-white shadow-sm' : 'text-[#524d45] hover:text-[#18251e]'
             }`}
           >
@@ -209,7 +209,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({ initialFilter 
           </button>
           <button
             onClick={() => setFilterType('lowStock')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+            className={`px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
               filterType === 'lowStock' ? 'bg-rose-700 text-white shadow-sm' : 'text-[#524d45] hover:text-[#18251e]'
             }`}
           >
@@ -217,7 +217,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({ initialFilter 
           </button>
           <button
             onClick={() => setFilterType('byPiece')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+            className={`px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
               filterType === 'byPiece' ? 'bg-[#5a341e] text-white shadow-sm' : 'text-[#524d45] hover:text-[#18251e]'
             }`}
           >
@@ -225,7 +225,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({ initialFilter 
           </button>
           <button
             onClick={() => setFilterType('reusable')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+            className={`px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
               filterType === 'reusable' ? 'bg-emerald-700 text-white shadow-sm' : 'text-[#524d45] hover:text-[#18251e]'
             }`}
           >
