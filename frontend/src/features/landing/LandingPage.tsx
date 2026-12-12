@@ -1,27 +1,54 @@
-import React, { useState, useEffect } from 'react'
-import { WarpText } from '../../components/animated/WarpText'
-import { AnimatedContent } from '../../components/animated/AnimatedContent'
-import { JuankiA3D } from '../../components/JuankiA3D'
+import React, { Component, Suspense, lazy, useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useGSAP } from '@gsap/react'
+import Lenis from 'lenis'
 import { AuthModal } from '../auth/AuthModal'
 import { authApi } from '../../api/auth'
 import type { User } from '../../types/auth'
-import {
-  ArrowUpRight,
-  ArrowDownRight,
-  Scale,
-  UtensilsCrossed,
-  Calendar,
-  ShieldCheck,
-  Package,
-  ArrowUp,
-  CheckCircle2
-} from 'lucide-react'
+import { EscandalloDemo } from './EscandalloDemo'
+import type { StageState } from './CocotteScene'
+
+gsap.registerPlugin(ScrollTrigger, useGSAP)
+
+const CocotteScene = lazy(() => import('./CocotteScene'))
 
 interface LandingPageProps {
   onEnterApp: () => void
   onUserLoggedIn: (user: User) => void
   enteringDemo?: boolean
 }
+
+/** Si WebGL falla, la página sigue funcionando sin el objeto 3D. */
+class SceneBoundary extends Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
+
+const WORD = 'CHEFCOPILOT'
+
+const SHOTS = [
+  {
+    src: '/shots/despensa.webp',
+    title: 'Despensa',
+    text: 'Cada ingrediente con su doble merma, su stock mínimo y su rendimiento por pieza.',
+  },
+  {
+    src: '/shots/pase.webp',
+    title: 'Pase de sala',
+    text: 'Celíacos, veganos y alergias resueltos por partida, con las raciones exactas a cocinar.',
+  },
+  {
+    src: '/shots/pedido.webp',
+    title: 'Pedido por proveedor',
+    text: 'La lista consolidada, lista para mandar por WhatsApp o imprimir para la partida.',
+  },
+]
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   onEnterApp,
@@ -30,29 +57,44 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 }) => {
   const [authModalOpen, setAuthModalOpen] = useState(false)
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
-  const [isScrolled, setIsScrolled] = useState(false)
+  const [sceneActive, setSceneActive] = useState(true)
 
-  // Despertar el contenedor de backend en Render silenciosamente al cargar la portada
+  const root = useRef<HTMLDivElement>(null)
+  const lenis = useRef<Lenis | null>(null)
+  const [stageState] = useState<StageState>(() => ({ p: 0 }))
+  const reduced =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // Despierta el backend de Render en silencio
   useEffect(() => {
     authApi.warmup().catch(() => {})
   }, [])
 
-  // Escucha del scroll para alternar entre "DESCUBRE ↘" y "SUBIR ↑"
+  // Scroll suave (Lenis) sincronizado con ScrollTrigger
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 450)
+    if (reduced) return
+    const l = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9 })
+    lenis.current = l
+    l.on('scroll', ScrollTrigger.update)
+    const tick = (t: number) => l.raf(t * 1000)
+    gsap.ticker.add(tick)
+    gsap.ticker.lagSmoothing(0)
+    return () => {
+      gsap.ticker.remove(tick)
+      l.destroy()
+      lenis.current = null
     }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+  }, [reduced])
 
-  const handleOpenLogin = () => {
-    setAuthMode('login')
-    setAuthModalOpen(true)
+  const goTo = (id: string) => {
+    const el = document.getElementById(id)
+    if (!el) return
+    if (lenis.current) lenis.current.scrollTo(el, { offset: -60, duration: 1.4 })
+    else el.scrollIntoView({ behavior: 'smooth' })
   }
 
-  const handleOpenRegister = () => {
-    setAuthMode('register')
+  const openAuth = (mode: 'login' | 'register') => {
+    setAuthMode(mode)
     setAuthModalOpen(true)
   }
 
@@ -61,391 +103,309 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     onEnterApp()
   }
 
-  const scrollToStory = () => {
-    const el = document.getElementById('por-que-chefcopilot')
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' })
-    }
+  /* ───────── animaciones ───────── */
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+
+      // Entrada de la palabra y del resto del hero
+      gsap.from('.wm-char', {
+        yPercent: 110,
+        duration: 1.3,
+        ease: 'expo.out',
+        stagger: 0.045,
+        delay: 0.15,
+      })
+      gsap.from('.hero-fade', { opacity: 0, y: 24, duration: 1.1, ease: 'power3.out', stagger: 0.12, delay: 0.7 })
+
+      mm.add('(min-width: 0px)', () => {
+        // Escena principal: hero → 3 momentos, todo fijado y gobernado por el scroll
+        const tl = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: '#stage',
+            start: 'top top',
+            end: '+=520%',
+            pin: true,
+            scrub: 0.6,
+            anticipatePin: 1,
+            onToggle: (self) => setSceneActive(self.isActive || self.progress === 0),
+          },
+        })
+        tl.to(stageState, { p: 1, duration: 10 }, 0)
+        tl.to('.hero-chrome', { opacity: 0, y: -40, duration: 1.2 }, 0.2)
+        tl.to('.wordmark', { opacity: 0.07, scale: 0.92, duration: 1.8, ease: 'power2.inOut' }, 0.2)
+
+        const beats: [string, number, number][] = [
+          ['.beat-1', 2.7, 4.9],
+          ['.beat-2', 5.6, 7.4],
+          ['.beat-3', 8.5, 10],
+        ]
+        beats.forEach(([sel, a, b], i) => {
+          tl.fromTo(`${sel} .beat-in`, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out' }, a)
+          if (i < beats.length - 1) tl.to(`${sel} .beat-in`, { opacity: 0, y: -30, duration: 0.5, stagger: 0.04 }, b)
+        })
+        tl.fromTo('.rail-fill', { scaleY: 0 }, { scaleY: 1, duration: 10 }, 0)
+
+        // Showcase de la app: tres capturas que se apilan
+        const sc = gsap.timeline({
+          defaults: { ease: 'power2.inOut' },
+          scrollTrigger: { trigger: '#showcase', start: 'top top', end: '+=260%', pin: true, scrub: 0.6, anticipatePin: 1 },
+        })
+        sc.fromTo('.shot-2', { yPercent: 160, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1 }, 0.4)
+          .to('.shot-1', { scale: 0.93, opacity: 0.45, duration: 1 }, 0.4)
+          .to('.cap-1', { opacity: 0, y: -24, duration: 0.5 }, 0.4)
+          .fromTo('.cap-2', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, 0.8)
+          .fromTo('.shot-3', { yPercent: 160, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1 }, 2)
+          .to('.shot-2', { scale: 0.93, opacity: 0.45, duration: 1 }, 2)
+          .to('.cap-2', { opacity: 0, y: -24, duration: 0.5 }, 2)
+          .fromTo('.cap-3', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, 2.4)
+          .to({}, { duration: 0.8 })
+      })
+
+      // Revelados suaves
+      gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+        gsap.from(el, {
+          opacity: 0,
+          y: 48,
+          duration: 1,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 85%' },
+        })
+      })
+
+      return () => mm.revert()
+    },
+    { scope: root },
+  )
+
+  // Botones "magnéticos"
+  const magnet = {
+    onMouseMove: (e: React.MouseEvent<HTMLElement>) => {
+      const el = e.currentTarget
+      const r = el.getBoundingClientRect()
+      gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * 0.22, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.4, ease: 'power3.out' })
+    },
+    onMouseLeave: (e: React.MouseEvent<HTMLElement>) => {
+      gsap.to(e.currentTarget, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1,0.4)' })
+    },
   }
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  const demoLabel = enteringDemo ? 'Preparando la cocina…' : 'Probar la demo'
 
   return (
-    <div className="min-h-screen bg-[#f4efe6] text-[#18251e] flex flex-col justify-between selection:bg-[#5a341e]/20 relative overflow-x-hidden font-sans">
-      {/* Barra de navegación superior */}
-      <header className="px-4 sm:px-8 lg:px-12 py-3.5 sm:py-5 flex items-center justify-between gap-2 max-w-[1720px] mx-auto w-full sticky top-0 z-40 bg-[#f4efe6]/90 backdrop-blur-md border-b border-[#18251e]/8">
-        {/* Logo Izquierda: 2D JuankiA transparente sin recuadro ni fondo */}
-        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
-            <img
-              src="/juankia-logo.png"
-              alt="ChefCopilot Logo"
-              className="w-full h-full object-contain filter drop-shadow-sm transition-transform hover:scale-105"
-            />
+    <div ref={root} className="bg-[#0d0b09] text-[#f2eadb] font-sans selection:bg-[#c9733f]/40 overflow-x-clip">
+      {/* ───────── Navegación flotante ───────── */}
+      <header className="fixed top-3 sm:top-5 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">
+        <nav className="pointer-events-auto w-full max-w-[1100px] flex items-center justify-between rounded-full bg-[#14110e]/70 backdrop-blur-xl border border-white/10 pl-5 sm:pl-7 pr-2 py-2 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.6)]">
+          <span className="font-display text-[22px] sm:text-2xl leading-none tracking-tight">ChefCopilot</span>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <button onClick={() => goTo('calculadora')} className="hidden md:block px-4 py-2 text-[13px] text-[#f2eadb]/70 hover:text-white transition-colors cursor-pointer">
+              Cómo funciona
+            </button>
+            <button onClick={() => openAuth('login')} className="px-3 sm:px-4 py-2 text-[13px] text-[#f2eadb]/70 hover:text-white transition-colors cursor-pointer">
+              Entrar
+            </button>
+            <button
+              onClick={onEnterApp}
+              disabled={enteringDemo}
+              className="px-4 sm:px-5 py-2.5 rounded-full bg-[#f2eadb] text-[#14110e] text-[13px] font-semibold hover:bg-white transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
+            >
+              {enteringDemo ? 'Preparando…' : 'Probar demo'}
+            </button>
           </div>
-          <div className="min-w-0">
-            <span className="text-sm font-extrabold tracking-tight font-heading text-[#18251e] block leading-none truncate">
-              CHEFCOPILOT
-            </span>
-            <span className="hidden sm:block text-[9px] text-[#726e66] font-semibold tracking-[0.2em] uppercase mt-1">
-              TU ASISTENTE DE COCINA
-            </span>
-          </div>
-        </div>
-
-        {/* Acciones Derecha */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <button
-            onClick={scrollToTop}
-            className="hidden sm:inline-block px-5 py-2 rounded-full border border-[#18251e]/30 text-xs font-bold text-[#18251e] hover:bg-[#18251e]/5 transition-colors cursor-pointer"
-          >
-            INICIO
-          </button>
-
-          <button
-            onClick={scrollToStory}
-            className="hidden md:inline-block px-4 py-2 text-xs font-bold text-[#18251e]/80 hover:text-[#18251e] transition-colors cursor-pointer"
-          >
-            ¿PARA QUÉ SIRVE?
-          </button>
-
-          <button
-            onClick={handleOpenLogin}
-            className="px-2.5 sm:px-4 py-2 text-[11px] sm:text-xs font-bold text-[#18251e] hover:text-[#5a341e] transition-colors cursor-pointer whitespace-nowrap"
-          >
-            INICIAR SESIÓN
-          </button>
-
-          <button
-            onClick={handleOpenRegister}
-            className="px-3.5 sm:px-5 py-2 rounded-full bg-[#18241d] hover:bg-[#111a14] text-white text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#18241d]/15 transition-all cursor-pointer active:scale-95 whitespace-nowrap"
-          >
-            <span>CHEFCOPILOT</span>
-            <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
-          </button>
-        </div>
+        </nav>
       </header>
 
-      {/* HERO SECTION idéntico a Figma con titular animado SplitText y JuankiA 3D */}
-      <section className="max-w-[1720px] mx-auto w-full px-4 sm:px-8 lg:px-12 py-6 sm:py-8 min-h-0 lg:min-h-[calc(100vh-90px)] flex flex-col justify-center relative">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+      {/* ───────── Escena fijada: hero + 3 momentos ───────── */}
+      <section id="stage" className="grain relative h-screen min-h-[560px] overflow-hidden">
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(60% 55% at 50% 55%, rgba(201,115,63,0.16) 0%, rgba(13,11,9,0) 70%), radial-gradient(120% 90% at 50% 120%, rgba(31,107,73,0.16) 0%, rgba(13,11,9,0) 60%)',
+          }}
+        />
 
-          {/* Columna Izquierda: Tipografía Editorial Monumental con SplitText */}
-          <div className="lg:col-span-7 space-y-6 sm:space-y-8 pr-0 lg:pr-6">
-
-            <div className="space-y-3 sm:space-y-4">
-              <span className="text-[10px] sm:text-[11px] font-extrabold tracking-[0.25em] uppercase text-[#18251e]/60 block animate-in fade-in slide-in-from-top-2 duration-500">
-                CREADO PARA COCINEROS
-              </span>
-
-              <span className="text-[11px] sm:text-[12px] font-extrabold tracking-[0.18em] sm:tracking-[0.22em] uppercase text-[#18251e]/85 block pt-1 sm:pt-4 animate-in fade-in slide-in-from-top-3 duration-700">
-                IDEAS, RECETAS Y SERVICIO EN UN MISMO LUGAR
-              </span>
-
-              {/* Titular Masivo CHEF COPILOT con animación interactiva WarpText de React Bits */}
-              <div className="select-none py-1">
-                <h1 className="sr-only">CHEF COPILOT</h1>
-                <WarpText
-                  text={'CHEF\nCOPILOT'}
-                  color={['#18251e', '#5a341e']}
-                  warpStrength={0.065}
-                  warpScale={1.65}
-                  speed={0.45}
-                  pointerInfluence={0.42}
-                  pointerStrength={0.38}
-                  refraction={0.016}
-                  ripple={true}
-                  fontSize="clamp(3rem, 11vw, 7.8rem)"
-                  fontWeight={800}
-                  fontFamily="'Space Grotesk', sans-serif"
-                  letterSpacing="-0.04em"
-                  lineHeight={0.88}
-                  textAlign="left"
-                  className="h-[145px] sm:h-[195px] lg:h-[240px] max-w-[640px]"
-                />
-              </div>
-            </div>
-
-            {/* Separador inferior con número 01 y texto de propósito */}
-            <div className="pt-5 sm:pt-6 border-t border-[#18251e]/20 max-w-md">
-              <div className="flex items-start gap-4">
-                <span className="text-xs font-mono font-bold text-[#18251e]/50 mt-0.5">
-                  01
-                </span>
-                <p className="text-xs sm:text-sm text-[#4a463e] leading-relaxed font-normal">
-                  El espacio personal de un chef para organizar, crear y llevar su cocina un paso más allá.
-                </p>
-              </div>
-
-              {/* Botón rápido de entrada directa a la app */}
-              <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <button
-                  onClick={onEnterApp}
-                  disabled={enteringDemo}
-                  className="px-6 py-3.5 sm:py-3 rounded-xl bg-[#5a341e] hover:bg-[#472917] text-white text-xs font-bold shadow-lg shadow-[#5a341e]/20 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 disabled:opacity-60"
-                >
-                  <span>{enteringDemo ? 'Preparando partida culinaria...' : 'Explorar Demostración'}</span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </button>
-
-                <button
-                  onClick={scrollToStory}
-                  className="px-4 py-3 rounded-xl border border-[#18251e]/20 hover:bg-[#18251e]/5 text-xs font-bold text-[#18251e] transition-colors cursor-pointer text-center"
-                >
-                  Ver Cómo Funciona
-                </button>
-              </div>
-            </div>
-
-          </div>
-
-          {/* Columna Derecha: JuankiA 3D con Saludo y Bocadillo Interactivo */}
-          <div className="lg:col-span-5 flex flex-col items-center lg:items-end relative">
-            <div className="w-full max-w-md sm:max-w-lg relative flex flex-col items-center">
-              <JuankiA3D
-                className="w-full"
-                interactive={true}
-                showBadge={true}
-                onScrollDown={scrollToStory}
-              />
-            </div>
-          </div>
-
-        </div>
-
-        {/* Texto vertical rotado en el margen derecho */}
-        <div className="hidden xl:block absolute right-3 top-1/2 -translate-y-1/2">
-          <span
-            className="text-[10px] font-extrabold tracking-[0.3em] uppercase text-[#18251e]/40 select-none block"
-            style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
+        {/* Palabra monumental detrás del objeto */}
+        <div className="wordmark absolute inset-0 flex items-center justify-center pointer-events-none select-none will-change-transform">
+          <h1
+            aria-label="ChefCopilot"
+            className="font-display text-center leading-[0.8] tracking-[-0.02em] text-[27vw] md:text-[15.2vw] text-[#e9c9a4] [mask-image:linear-gradient(to_bottom,#000_25%,rgba(0,0,0,0.25)_95%)]"
           >
-            TU COCINA · EN ORDEN
-          </span>
+            {[WORD.slice(0, 4), WORD.slice(4)].map((part, row) => (
+              <span key={row} className={`block md:inline overflow-hidden ${row === 1 ? 'md:ml-0' : ''}`}>
+                {part.split('').map((ch, i) => (
+                  <span key={i} className="wm-char inline-block">
+                    {ch}
+                  </span>
+                ))}
+              </span>
+            ))}
+          </h1>
+        </div>
+
+        {/* Objeto 3D */}
+        <div className="absolute inset-0">
+          <SceneBoundary>
+            <Suspense fallback={null}>
+              <CocotteScene state={stageState} active={sceneActive} reduced={reduced} />
+            </Suspense>
+          </SceneBoundary>
+        </div>
+
+        {/* Hero: texto y llamadas a la acción */}
+        <div className="hero-chrome absolute inset-x-0 bottom-0 px-5 sm:px-10 lg:px-14 pb-8 sm:pb-12 flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div className="max-w-md">
+            <p className="hero-fade text-[15px] sm:text-base leading-relaxed text-[#f2eadb]/75">
+              Escandallos, mermas y pedidos de compra para cocinas profesionales.
+            </p>
+            <div className="hero-fade mt-6 flex items-center gap-5">
+              <button
+                {...magnet}
+                onClick={onEnterApp}
+                disabled={enteringDemo}
+                className="px-7 py-3.5 rounded-full bg-[#c9733f] hover:bg-[#d8844f] text-[#140d08] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+              >
+                {demoLabel}
+              </button>
+              <button onClick={() => goTo('calculadora')} className="text-sm text-[#f2eadb]/80 hover:text-white underline underline-offset-[6px] decoration-white/25 hover:decoration-white transition-colors cursor-pointer">
+                Ver cómo funciona
+              </button>
+            </div>
+          </div>
+
+          <dl className="hero-fade hidden md:block font-mono text-[11px] leading-relaxed text-[#f2eadb]/55 text-right">
+            <div>Gala de 120 comensales</div>
+            <div className="text-[#f2eadb]/90">23,2 kg de solomillo a pedir</div>
+            <div>9,6 kg de merma rescatada</div>
+          </dl>
+        </div>
+
+        {/* Tres momentos */}
+        {[
+          {
+            n: 'beat-1',
+            side: 'md:left-[7vw]',
+            title: 'La merma no es basura.',
+            text: 'Separa lo que se tira de lo que se aprovecha: recortes para albóndigas, espinas para fondos. Cada kilo rescatado cuenta en tu escandallo.',
+            stat: '9,6 kg rescatados · gala de 120',
+          },
+          {
+            n: 'beat-2',
+            side: 'md:left-auto md:right-[7vw]',
+            title: 'Se compra por piezas, no por gramos.',
+            text: 'El solomillo llega entero. Calculamos las piezas con tu rendimiento más pesimista y te decimos cuánto colchón de raciones te queda.',
+            stat: '15 piezas · entre 120 y 150 raciones',
+          },
+          {
+            n: 'beat-3',
+            side: 'md:left-[7vw]',
+            title: 'Lo que ya tienes, no lo pides.',
+            text: 'Descuenta el stock real de tu cámara y te avisa antes de que algo caiga por debajo del mínimo.',
+            stat: 'Trufa negra · 0,25 kg de 0,50 kg mínimos',
+          },
+        ].map((b) => (
+          <div
+            key={b.n}
+            className={`${b.n} absolute z-10 left-5 right-5 bottom-7 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:w-[min(30vw,420px)] ${b.side} pointer-events-none`}
+          >
+            <h2 className="beat-in opacity-0 font-display text-[clamp(2.1rem,4.6vw,4.2rem)] leading-[1.02] tracking-tight">{b.title}</h2>
+            <p className="beat-in opacity-0 mt-4 text-sm sm:text-[15px] leading-relaxed text-[#f2eadb]/70">{b.text}</p>
+            <p className="beat-in opacity-0 mt-5 font-mono text-[11px] text-[#e0a374]">{b.stat}</p>
+          </div>
+        ))}
+
+        {/* Raíl de progreso */}
+        <div aria-hidden className="hidden md:block absolute right-6 top-1/2 -translate-y-1/2 h-28 w-px bg-white/15">
+          <div className="rail-fill origin-top w-full h-full bg-[#c9733f]" />
         </div>
       </section>
 
-      {/* SECCIÓN 01: ¿POR QUÉ CHEFCOPILOT? (STORYTELLING DE PROBLEMAS REALES EN COCINA) */}
-      <section
-        id="por-que-chefcopilot"
-        className="max-w-[1720px] mx-auto w-full px-4 sm:px-8 lg:px-12 py-14 sm:py-24 border-t border-[#18251e]/15 scroll-mt-20"
-      >
-        <AnimatedContent distance={45} direction="vertical" duration={0.8} ease="power3.out">
-          <div className="max-w-4xl space-y-4">
-            <span className="text-xs font-mono font-bold tracking-[0.25em] uppercase text-[#5a341e]">
-              01 · INGENIERÍA GASTRONÓMICA
-            </span>
-            <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold font-heading text-[#18251e] tracking-tight leading-[1.08]">
-              Una cocina profesional no se gestiona con intuición, sino con precisión milimétrica.
+      {/* ───────── Calculadora en vivo ───────── */}
+      <section id="calculadora" className="relative bg-[#f4efe6] text-[#18251e] py-28 sm:py-40 px-5 sm:px-10 lg:px-14">
+        <div className="max-w-[1320px] mx-auto">
+          <div data-reveal className="max-w-3xl mb-16 sm:mb-24">
+            <h2 className="font-display text-[clamp(2.6rem,6.4vw,5.6rem)] leading-[0.98] tracking-tight">
+              ¿Cuántos sois hoy?
             </h2>
-            <p className="text-sm sm:text-lg text-[#524d45] leading-relaxed pt-2">
-              El caos de las mermas no controladas y los pedidos calculados "a ojo" suponen miles de euros perdidos cada temporada. ChefCopilot automatiza las tres reglas de oro del chef ejecutivo:
+            <p className="mt-6 text-base sm:text-lg text-[#18251e]/65 max-w-xl leading-relaxed">
+              Mueve el deslizador. La lista de compra se rehace sola, con mermas, piezas enteras y lo que ya tienes en cámara.
             </p>
           </div>
-        </AnimatedContent>
-
-        {/* Rejilla de los 3 Grandes Dolores de Cocina Resueltos con AnimatedContent */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mt-10 sm:mt-16">
-          <AnimatedContent distance={50} direction="vertical" duration={0.8} delay={0.05} tilt={4}>
-            {/* Pilar 1: Mermas Técnicas vs Subproducto */}
-            <div className="bg-[#ebe4d5]/60 hover:bg-[#ebe4d5] p-5 sm:p-8 rounded-3xl border border-[#18251e]/10 shadow-sm transition-all duration-300 flex flex-col justify-between group h-full">
-              <div className="space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#5a341e] text-[#f4efe6] flex items-center justify-center shadow-md">
-                  <Scale className="w-6 h-6 stroke-[2]" />
-                </div>
-                <h3 className="text-xl font-extrabold font-heading text-[#18251e]">
-                  Doble Merma Técnica
-                </h3>
-                <p className="text-xs sm:text-sm text-[#4a463e] leading-relaxed">
-                  Diferenciamos la <strong>basura inútil</strong> (grasa y nervios no aptos) de la <strong>merma reutilizable</strong> (recortes limpios de solomillo para albóndigas o espinas para fondos). Deja de tirar producto que tiene valor económico.
-                </p>
-              </div>
-              <div className="mt-6 sm:mt-8 pt-4 border-t border-[#18251e]/10 flex items-center justify-between text-xs font-bold text-[#5a341e]">
-                <span>+18% Materia Rescatada</span>
-                <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-              </div>
-            </div>
-          </AnimatedContent>
-
-          <AnimatedContent distance={50} direction="vertical" duration={0.8} delay={0.15} tilt={4}>
-            {/* Pilar 2: La Regla del Chef por Piezas Enteras */}
-            <div className="bg-[#ebe4d5]/60 hover:bg-[#ebe4d5] p-5 sm:p-8 rounded-3xl border border-[#18251e]/10 shadow-sm transition-all duration-300 flex flex-col justify-between group h-full">
-              <div className="space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#18241d] text-[#f4efe6] flex items-center justify-center shadow-md">
-                  <UtensilsCrossed className="w-6 h-6 stroke-[2]" />
-                </div>
-                <h3 className="text-xl font-extrabold font-heading text-[#18251e]">
-                  La Regla del Chef por Piezas
-                </h3>
-                <p className="text-xs sm:text-sm text-[#4a463e] leading-relaxed">
-                  El solomillo o pescado entero se compra por piezas, no por gramos sueltos. Calculamos la orden usando el <strong>rendimiento mínimo garantizado</strong> (cálculo pesimista). Para 80 pax pides 10 piezas y tienes hasta 20 raciones de colchón de seguridad.
-                </p>
-              </div>
-              <div className="mt-6 sm:mt-8 pt-4 border-t border-[#18251e]/10 flex items-center justify-between text-xs font-bold text-[#18241d]">
-                <span>Cero Faltas en Sala</span>
-                <ShieldCheck className="w-4 h-4 text-emerald-700" />
-              </div>
-            </div>
-          </AnimatedContent>
-
-          <AnimatedContent distance={50} direction="vertical" duration={0.8} delay={0.25} tilt={4}>
-            {/* Pilar 3: Deducción Automática de Stock en Cámara */}
-            <div className="bg-[#ebe4d5]/60 hover:bg-[#ebe4d5] p-5 sm:p-8 rounded-3xl border border-[#18251e]/10 shadow-sm transition-all duration-300 flex flex-col justify-between group h-full">
-              <div className="space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#8c4b26] text-[#f4efe6] flex items-center justify-center shadow-md">
-                  <Calendar className="w-6 h-6 stroke-[2]" />
-                </div>
-                <h3 className="text-xl font-extrabold font-heading text-[#18251e]">
-                  Deducción de Stock Cámara
-                </h3>
-                <p className="text-xs sm:text-sm text-[#4a463e] leading-relaxed">
-                  Antes de emitir el pedido al proveedor, ChefCopilot comprueba tus existencias reales en cámara, deduce lo que ya tienes y emite <strong>alertas críticas</strong> si tras el banquete el stock cae por debajo del umbral mínimo de seguridad.
-                </p>
-              </div>
-              <div className="mt-6 sm:mt-8 pt-4 border-t border-[#18251e]/10 flex items-center justify-between text-xs font-bold text-[#8c4b26]">
-                <span>Cero Pedidos Duplicados</span>
-                <Package className="w-4 h-4 text-emerald-700" />
-              </div>
-            </div>
-          </AnimatedContent>
+          <EscandalloDemo />
         </div>
       </section>
 
-      {/* SECCIÓN 02: EL FLUJO DE TRABAJO DEL CHEF (EN 3 PASOS) */}
-      <section className="max-w-[1720px] mx-auto w-full px-4 sm:px-8 lg:px-12 py-14 sm:py-20 border-t border-[#18251e]/15">
-        <AnimatedContent distance={40} direction="vertical" duration={0.8}>
-          <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-xs font-mono font-bold tracking-[0.25em] uppercase text-[#5a341e]">
-              02 · EL FLUJO DE TRABAJO
-            </span>
-            <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold font-heading text-[#18251e]">
-              Del recetario al proveedor en 3 pasos directos
-            </h2>
-            <p className="text-sm text-[#524d45]">
-              Sin perder horas sumando ingredientes repetidos en libretas o Excel.
-            </p>
+      {/* ───────── La app real, apilada ───────── */}
+      <section id="showcase" className="grain relative h-screen min-h-[560px] overflow-hidden bg-[#0d0b09]">
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{ background: 'radial-gradient(70% 60% at 75% 50%, rgba(201,115,63,0.13) 0%, rgba(13,11,9,0) 70%)' }}
+        />
+        <div className="relative h-full max-w-[1500px] mx-auto px-5 sm:px-10 lg:px-14 flex flex-col md:flex-row md:items-center gap-8 md:gap-14 pt-24 md:pt-0 pb-8">
+          <div className="md:w-[28%] relative order-2 md:order-1 min-h-[150px]">
+            {SHOTS.map((s, i) => (
+              <div key={s.title} className={`cap-${i + 1} ${i ? 'absolute inset-x-0 top-0 opacity-0' : ''}`}>
+                <p className="font-mono text-[11px] text-[#e0a374]">{`0${i + 1} / 03`}</p>
+                <h3 className="font-display text-[clamp(2.2rem,4vw,3.6rem)] leading-none mt-3">{s.title}</h3>
+                <p className="mt-4 text-sm sm:text-[15px] text-[#f2eadb]/65 leading-relaxed max-w-sm">{s.text}</p>
+              </div>
+            ))}
           </div>
-        </AnimatedContent>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mt-10 sm:mt-14">
-          <AnimatedContent distance={45} direction="vertical" duration={0.8} delay={0.08}>
-            <div className="p-5 sm:p-8 rounded-3xl bg-[#fffcf7] border border-[#18251e]/10 relative shadow-sm h-full">
-              <span className="text-4xl font-extrabold font-mono text-[#5a341e]/30 block">
-                01
-              </span>
-              <h4 className="text-lg font-bold font-heading text-[#18251e] mt-4">
-                Despensa & Stock Técnico
-              </h4>
-              <p className="text-xs sm:text-sm text-[#524d45] mt-2 leading-relaxed">
-                Registra tus ingredientes con sus mermas reales, alérgenos oficiales y umbrales mínimos de stock en cámara.
-              </p>
+          <div className="relative flex-1 order-1 md:order-2 w-full">
+            <div className="relative mx-auto w-full max-w-[1000px] aspect-[16/10]">
+              {SHOTS.map((s, i) => (
+                <div
+                  key={s.src}
+                  className={`shot-${i + 1} absolute inset-0 rounded-xl sm:rounded-2xl overflow-hidden border border-white/10 shadow-[0_40px_120px_-20px_rgba(0,0,0,0.8)] bg-[#f4efe6]`}
+                  style={{ zIndex: i + 1 }}
+                >
+                  <img src={s.src} alt={s.title} loading="lazy" className="w-full h-full object-cover object-top" />
+                </div>
+              ))}
             </div>
-          </AnimatedContent>
-
-          <AnimatedContent distance={45} direction="vertical" duration={0.8} delay={0.18}>
-            <div className="p-5 sm:p-8 rounded-3xl bg-[#fffcf7] border border-[#18251e]/10 relative shadow-sm h-full">
-              <span className="text-4xl font-extrabold font-mono text-[#5a341e]/30 block">
-                02
-              </span>
-              <h4 className="text-lg font-bold font-heading text-[#18251e] mt-4">
-                Recetario & Fichas Técnicas
-              </h4>
-              <p className="text-xs sm:text-sm text-[#524d45] mt-2 leading-relaxed">
-                Diseña tus platos fijando gramajes netos por ración individual. Los alérgenos y las mermas se calculan en cascada.
-              </p>
-            </div>
-          </AnimatedContent>
-
-          <AnimatedContent distance={45} direction="vertical" duration={0.8} delay={0.28}>
-            <div className="p-5 sm:p-8 rounded-3xl bg-[#fffcf7] border border-[#18251e]/10 relative shadow-sm h-full">
-              <span className="text-4xl font-extrabold font-mono text-[#5a341e]/30 block">
-                03
-              </span>
-              <h4 className="text-lg font-bold font-heading text-[#18251e] mt-4">
-                Banquetes & Hoja de Pedido
-              </h4>
-              <p className="text-xs sm:text-sm text-[#524d45] mt-2 leading-relaxed">
-                Introduce los comensales (ej: 80 pax) y obtén la lista consolidada lista para copiar al proveedor o imprimir para partida.
-              </p>
-            </div>
-          </AnimatedContent>
+          </div>
         </div>
       </section>
 
-      {/* SECCIÓN 03: LLAMADA A LA ACCIÓN CON JUANKIA */}
-      <section className="max-w-[1720px] mx-auto w-full px-4 sm:px-8 lg:px-12 py-14 sm:py-20 border-t border-[#18251e]/15 mb-8 sm:mb-12">
-        <AnimatedContent distance={50} direction="vertical" duration={0.9} scale={0.98}>
-          <div className="p-6 sm:p-10 lg:p-14 rounded-3xl bg-[#18241d] text-[#ffedd7] flex flex-col lg:flex-row items-center justify-between gap-8 shadow-2xl relative overflow-hidden">
-
-            <div className="space-y-4 max-w-2xl relative z-10 text-center lg:text-left">
-              <div className="flex items-center justify-center lg:justify-start gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-xs font-bold uppercase tracking-widest text-emerald-300">
-                  Tu Copiloto Culinario 24/7
-                </span>
-              </div>
-              <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold font-heading text-white">
-                Lleva el control de tu cocina al siguiente nivel.
-              </h2>
-              <p className="text-sm text-[#d4c6b6] leading-relaxed">
-                Prueba la calculadora de escandallos en vivo de ChefCopilot o accede a tu espacio personal con la asistencia de JuankiA.
-              </p>
-              <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 sm:gap-4">
-                <button
-                  onClick={onEnterApp}
-                  disabled={enteringDemo}
-                  className="px-6 py-3.5 rounded-xl bg-[#ffedd7] hover:bg-white text-[#18241d] font-bold text-xs shadow-lg shadow-black/25 flex items-center justify-center gap-2 cursor-pointer transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-60"
-                >
-                  <span>{enteringDemo ? 'Preparando partida culinaria...' : 'Entrar al Taller de Cocina'}</span>
-                  <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
-                </button>
-
-                <button
-                  onClick={handleOpenRegister}
-                  className="px-6 py-3.5 rounded-xl border border-white/20 hover:bg-white/10 text-white font-bold text-xs transition-colors cursor-pointer text-center"
-                >
-                  Crear Cuenta de Chef
-                </button>
-              </div>
-            </div>
-
-            {/* Mini Avatar JuankiA de muestra */}
-            <div className="w-32 h-32 sm:w-44 sm:h-44 relative flex items-center justify-center shrink-0">
-              <img
-                src="/juankia-logo.png"
-                alt="JuankiA Mascot"
-                className="w-full h-full object-contain filter drop-shadow-2xl hover:scale-105 transition-transform"
-              />
-            </div>
-
+      {/* ───────── Cierre ───────── */}
+      <section className="grain relative bg-[#0d0b09] pt-32 sm:pt-44 pb-10 px-5 sm:px-10 lg:px-14 overflow-hidden">
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{ background: 'radial-gradient(50% 60% at 50% 100%, rgba(201,115,63,0.2) 0%, rgba(13,11,9,0) 70%)' }}
+        />
+        <div className="relative max-w-[1320px] mx-auto text-center">
+          <h2 data-reveal className="font-display text-[clamp(3rem,9.5vw,9rem)] leading-[0.92] tracking-tight">
+            Menos Excel.
+            <br />
+            Más servicio.
+          </h2>
+          <div data-reveal className="mt-12 sm:mt-16 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
+            <button
+              {...magnet}
+              onClick={onEnterApp}
+              disabled={enteringDemo}
+              className="px-9 py-4 rounded-full bg-[#f2eadb] hover:bg-white text-[#14110e] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {demoLabel}
+            </button>
+            <button onClick={() => openAuth('register')} className="px-6 py-4 text-sm text-[#f2eadb]/80 hover:text-white underline underline-offset-[6px] decoration-white/25 hover:decoration-white transition-colors cursor-pointer">
+              Crear cuenta de chef
+            </button>
           </div>
-        </AnimatedContent>
+        </div>
+
+        <footer className="relative max-w-[1320px] mx-auto mt-28 sm:mt-44 pt-6 border-t border-white/10 flex items-center justify-between text-[11px] text-[#f2eadb]/40">
+          <span className="font-display text-lg text-[#f2eadb]/70">ChefCopilot</span>
+          <span>Ingeniería gastronómica para cocinas profesionales</span>
+        </footer>
       </section>
 
-      {/* Botón flotante circular inferior derecho "DESCUBRE ↘" o "SUBIR ↑" */}
-      <button
-        onClick={isScrolled ? scrollToTop : scrollToStory}
-        className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#4a2c1b] hover:bg-[#382114] text-white flex flex-col items-center justify-center shadow-2xl shadow-[#4a2c1b]/40 cursor-pointer transition-transform hover:scale-105 active:scale-95 group z-30"
-        title={isScrolled ? 'Volver al Inicio' : 'Descubre ChefCopilot'}
-      >
-        <span className="text-[8px] sm:text-[9px] font-bold tracking-widest uppercase block leading-none">
-          {isScrolled ? 'SUBIR' : 'DESCUBRE'}
-        </span>
-        {isScrolled ? (
-          <ArrowUp className="w-4 h-4 mt-0.5 group-hover:-translate-y-0.5 transition-transform" />
-        ) : (
-          <ArrowDownRight className="w-4 h-4 mt-0.5 group-hover:translate-x-0.5 group-hover:translate-y-0.5 transition-transform" />
-        )}
-      </button>
-
-      {/* Pie minimalista */}
-      <footer className="px-4 sm:px-8 lg:px-12 py-6 max-w-[1720px] mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-[11px] text-[#726e66] border-t border-[#18251e]/10 pb-20 sm:pb-6">
-        <span>ChefCopilot · Plataforma Gastronómica de Alta Cocina</span>
-        <span>Con la asistencia de JuankiA · .NET 10 + MySQL + Three.js</span>
-      </footer>
-
-      {/* Modal de Autenticación (Login / Register) */}
       <AuthModal
         isOpen={authModalOpen}
         initialMode={authMode}
