@@ -32,6 +32,31 @@ class SceneBoundary extends Component<{ children: React.ReactNode }, { failed: b
 
 const WORD = 'CHEFCOPILOT'
 
+function Wordmark({ className = '', decorative = false }: { className?: string; decorative?: boolean }) {
+  const Tag = decorative ? 'div' : 'h1'
+  return (
+    <div
+      aria-hidden={decorative || undefined}
+      className={`${className} absolute inset-0 flex items-center justify-center pointer-events-none select-none will-change-transform`}
+    >
+      <Tag
+        aria-label={decorative ? undefined : 'ChefCopilot'}
+        className="font-display text-center leading-[0.8] tracking-[-0.02em] text-[27vw] md:text-[15.2vw] text-[#e9c9a4] [mask-image:linear-gradient(to_bottom,#000_25%,rgba(0,0,0,0.25)_95%)]"
+      >
+        {[WORD.slice(0, 4), WORD.slice(4)].map((part, row) => (
+          <span key={row} className="block md:inline overflow-hidden">
+            {part.split('').map((ch, i) => (
+              <span key={i} className="wm-char inline-block">
+                {ch}
+              </span>
+            ))}
+          </span>
+        ))}
+      </Tag>
+    </div>
+  )
+}
+
 const SHOTS = [
   {
     src: '/shots/despensa.webp',
@@ -134,7 +159,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         })
         tl.to(stageState, { p: 1, duration: 10 }, 0)
         tl.to('.hero-chrome', { opacity: 0, y: -40, duration: 1.2 }, 0.2)
-        tl.to('.wordmark', { opacity: 0.07, scale: 0.92, duration: 1.8, ease: 'power2.inOut' }, 0.2)
+        tl.to('.wordmark-front', { opacity: 0, duration: 0.6 }, 0)
+        tl.fromTo('.wordmark-back', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0)
+        tl.to('.wordmark-back', { opacity: 0.07, scale: 0.92, duration: 1.8, ease: 'power2.inOut' }, 0.6)
 
         const beats: [string, number, number][] = [
           ['.beat-1', 2.7, 4.9],
@@ -228,26 +255,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           }}
         />
 
-        {/* Palabra monumental detrás del objeto */}
-        <div className="wordmark absolute inset-0 flex items-center justify-center pointer-events-none select-none will-change-transform">
-          <h1
-            aria-label="ChefCopilot"
-            className="font-display text-center leading-[0.8] tracking-[-0.02em] text-[27vw] md:text-[15.2vw] text-[#e9c9a4] [mask-image:linear-gradient(to_bottom,#000_25%,rgba(0,0,0,0.25)_95%)]"
-          >
-            {[WORD.slice(0, 4), WORD.slice(4)].map((part, row) => (
-              <span key={row} className={`block md:inline overflow-hidden ${row === 1 ? 'md:ml-0' : ''}`}>
-                {part.split('').map((ch, i) => (
-                  <span key={i} className="wm-char inline-block">
-                    {ch}
-                  </span>
-                ))}
-              </span>
-            ))}
-          </h1>
-        </div>
+        {/* Palabra monumental: detrás del objeto (al hacer scroll) */}
+        <Wordmark className="wordmark-back z-0" />
 
         {/* Objeto 3D */}
-        <div className="absolute inset-0">
+        <div className="absolute inset-0 z-10">
           <SceneBoundary>
             <Suspense fallback={null}>
               <CocotteScene state={stageState} active={sceneActive} reduced={reduced} />
@@ -255,8 +267,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </SceneBoundary>
         </div>
 
+        {/* Palabra monumental: delante del objeto al llegar; se funde en cuanto empiezas a bajar */}
+        <Wordmark className="wordmark-front z-20" decorative />
+
         {/* Hero: texto y llamadas a la acción */}
-        <div className="hero-chrome absolute inset-x-0 bottom-0 px-5 sm:px-10 lg:px-14 pb-8 sm:pb-12 flex flex-col md:flex-row md:items-end justify-between gap-8">
+        <div className="hero-chrome absolute z-30 inset-x-0 bottom-0 px-5 sm:px-10 lg:px-14 pb-8 sm:pb-12 flex flex-col md:flex-row md:items-end justify-between gap-8">
           <div className="max-w-md">
             <p className="hero-fade text-[15px] sm:text-base leading-relaxed text-[#f2eadb]/75">
               Escandallos, mermas y pedidos de compra para cocinas profesionales.
@@ -309,7 +324,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         ].map((b) => (
           <div
             key={b.n}
-            className={`${b.n} absolute z-10 left-5 right-5 bottom-7 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:w-[min(30vw,420px)] ${b.side} pointer-events-none`}
+            className={`${b.n} absolute z-30 left-5 right-5 bottom-7 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:w-[min(30vw,420px)] ${b.side} pointer-events-none`}
           >
             <h2 className="beat-in opacity-0 font-display text-[clamp(2.1rem,4.6vw,4.2rem)] leading-[1.02] tracking-tight">{b.title}</h2>
             <p className="beat-in opacity-0 mt-4 text-sm sm:text-[15px] leading-relaxed text-[#f2eadb]/70">{b.text}</p>

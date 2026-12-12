@@ -115,7 +115,7 @@ function lathe(points: [number, number][], segments = 96, samples = 80) {
 
 const STEAM_COUNT = 16
 
-function Cocotte({ state, reduced }: { state: StageState; reduced: boolean }) {
+function Cocotte({ state, reduced, centered }: { state: StageState; reduced: boolean; centered: boolean }) {
   const root = useRef<THREE.Group>(null)
   const pot = useRef<THREE.Group>(null)
   const lid = useRef<THREE.Group>(null)
@@ -195,7 +195,7 @@ function Cocotte({ state, reduced }: { state: StageState; reduced: boolean }) {
     const lam = 3.2
     c.lift = THREE.MathUtils.damp(c.lift, k.lift, lam, dt)
     c.rotY = THREE.MathUtils.damp(c.rotY, k.rotY, lam, dt)
-    c.x = THREE.MathUtils.damp(c.x, k.x, lam, dt)
+    c.x = THREE.MathUtils.damp(c.x, centered ? 0 : k.x, lam, dt)
     c.camY = THREE.MathUtils.damp(c.camY, k.camY, lam, dt)
     c.camZ = THREE.MathUtils.damp(c.camZ, k.camZ, lam, dt)
     c.lookY = THREE.MathUtils.damp(c.lookY, k.lookY, lam, dt)
@@ -350,10 +350,12 @@ export default function CocotteScene({
   state,
   active,
   reduced,
+  centered = false,
 }: {
   state: StageState
   active: boolean
   reduced: boolean
+  centered?: boolean
 }) {
   return (
     <Canvas
@@ -365,7 +367,7 @@ export default function CocotteScene({
     >
       <Studio />
       <directionalLight position={[3, 5, 4]} intensity={0.6} color="#fff3e3" />
-      <Cocotte state={state} reduced={reduced} />
+      <Cocotte state={state} reduced={reduced} centered={centered} />
     </Canvas>
   )
 }
