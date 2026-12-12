@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "shadcn": {
+      "command": "node",
+      "args": [
+        "-e",
+        "require('child_process').spawn('npx -y shadcn@latest mcp',{cwd:'frontend',shell:true,stdio:'inherit'}).on('exit',c=>process.exit(c??0))"
+      ]
+    }
+  }
+}
