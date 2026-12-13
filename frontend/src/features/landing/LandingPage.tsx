@@ -363,7 +363,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ───────── La app real, apilada ───────── */}
-      <section id="showcase" className="grain relative h-screen min-h-[560px] overflow-hidden bg-[#0d0b09]">
+      <section id="showcase" className="grain relative h-screen min-h-[560px] overflow-hidden bg-[#0d0b09] text-[#f2eadb]">
         <div
           aria-hidden
           className="absolute inset-0"
@@ -397,7 +397,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ───────── Cierre ───────── */}
-      <section className="grain relative bg-[#0d0b09] pt-32 sm:pt-44 pb-10 px-5 sm:px-10 lg:px-14 overflow-hidden">
+      <section className="grain relative bg-[#0d0b09] text-[#f2eadb] pt-32 sm:pt-44 pb-10 px-5 sm:px-10 lg:px-14 overflow-hidden">
         <div
           aria-hidden
           className="absolute inset-0"
