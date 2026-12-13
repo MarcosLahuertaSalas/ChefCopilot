@@ -44,7 +44,7 @@ function Wordmark({ className = '', decorative = false }: { className?: string; 
     >
       <Tag
         aria-label={decorative ? undefined : 'ChefCopilot'}
-        className="font-display text-center leading-[0.8] tracking-[-0.02em] text-[27vw] md:text-[15.2vw] text-[color:var(--wm)] [mask-image:linear-gradient(to_bottom,#000_25%,rgba(0,0,0,0.25)_95%)]"
+        className={`font-display text-center leading-[0.8] tracking-[-0.02em] text-[27vw] md:text-[15.2vw] text-[color:var(--wm)] ${decorative ? '' : '[mask-image:linear-gradient(to_bottom,#000_25%,rgba(0,0,0,0.25)_95%)]'}`}
       >
         {[WORD.slice(0, 4), WORD.slice(4)].map((part, row) => (
           <span key={row} className={`block md:inline overflow-hidden ${row ? 'text-[color:var(--wm2)]' : ''}`}>
