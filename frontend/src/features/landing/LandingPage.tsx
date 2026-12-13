@@ -8,6 +8,7 @@ import { authApi } from '../../api/auth'
 import type { User } from '../../types/auth'
 import { EscandalloDemo } from './EscandalloDemo'
 import type { StageState } from './CocotteScene'
+import type { FoodState } from './FoodScene'
 import { THEMES, pickTheme } from './themes'
 import ScrollVelocity from '../../components/animated/ScrollVelocity'
 import Magnet from '../../components/animated/Magnet'
@@ -15,6 +16,7 @@ import Magnet from '../../components/animated/Magnet'
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 const CocotteScene = lazy(() => import('./CocotteScene'))
+const FoodScene = lazy(() => import('./FoodScene'))
 
 interface LandingPageProps {
   onEnterApp: () => void
@@ -97,6 +99,35 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const root = useRef<HTMLDivElement>(null)
   const lenis = useRef<Lenis | null>(null)
   const [stageState] = useState<StageState>(() => ({ p: 0 }))
+  const [foodState] = useState<FoodState>(() => ({ i: 0 }))
+  const [foodActive, setFoodActive] = useState(false)
+  const [navDark, setNavDark] = useState(false)
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)')
+    const f = () => setWide(mq.matches)
+    mq.addEventListener('change', f)
+    return () => mq.removeEventListener('change', f)
+  }, [])
+  const navOnDark = navDark
+  useEffect(() => {
+    let raf = 0
+    const check = () => {
+      raf = 0
+      const els = document.elementsFromPoint(Math.min(24, window.innerWidth / 2), 40)
+      const hit = els.find((e) => !e.closest('header'))
+      setNavDark(!!hit?.closest('[data-dark]'))
+    }
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(check)
+    }
+    window.addEventListener('scroll', on, { passive: true })
+    on()
+    return () => {
+      window.removeEventListener('scroll', on)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [])
   const reduced =
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -188,10 +219,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         // Showcase de la app: tres capturas que se apilan
         const sc = gsap.timeline({
           defaults: { ease: 'power2.inOut' },
-          scrollTrigger: { trigger: '#showcase', start: 'top top', end: '+=260%', pin: true, scrub: 0.6, anticipatePin: 1 },
+          scrollTrigger: {
+            trigger: '#showcase', start: 'top top', end: '+=260%', pin: true, scrub: 0.6, anticipatePin: 1,
+            onToggle: (self) => setFoodActive(self.isActive || (self.progress > 0 && self.progress < 1)),
+          },
         })
         sc.fromTo('.shot-2', { yPercent: 160, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1 }, 0.4)
           .to('.shot-1', { scale: 0.93, opacity: 0.45, duration: 1 }, 0.4)
+          .to(foodState, { i: 1, duration: 1 }, 0.4)
+          .to(foodState, { i: 2, duration: 1 }, 2)
           .to('.cap-1', { opacity: 0, y: -24, duration: 0.5 }, 0.4)
           .fromTo('.cap-2', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, 0.8)
           .fromTo('.shot-3', { yPercent: 160, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1 }, 2)
@@ -201,6 +237,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           .to({}, { duration: 0.8 })
       })
 
+      // La barra se oscurece sobre las secciones oscuras
       // Revelados suaves
       gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
         gsap.from(el, {
@@ -226,9 +263,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       className="bg-[color:var(--bg)] text-[color:var(--fg)] font-sans selection:bg-[color:var(--accent)]/40 overflow-x-clip"
     >
       {/* ───────── Navegación flotante ───────── */}
-      <header className="fixed top-3 sm:top-5 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">
+      <header
+        className="fixed top-3 sm:top-5 inset-x-0 z-50 flex justify-center px-3 pointer-events-none"
+        style={
+          navOnDark
+            ? ({ '--fg': '#f1e6cf', '--nav': 'rgba(18,33,26,0.82)', '--nav-bd': 'rgba(241,230,207,0.14)', '--btn': '#f1e6cf', '--btn-fg': '#12211a' } as React.CSSProperties)
+            : undefined
+        }
+      >
         <nav className="pointer-events-auto w-full max-w-[1100px] flex items-center justify-between rounded-full bg-[color:var(--nav)] backdrop-blur-xl border border-[color:var(--nav-bd)] pl-5 sm:pl-7 pr-2 py-2 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.6)]">
-          <span className="font-display text-[22px] sm:text-2xl leading-none tracking-tight">ChefCopilot</span>
+          <span className="font-display text-[22px] sm:text-2xl leading-none tracking-tight text-[color:var(--fg)]">ChefCopilot</span>
           <div className="flex items-center gap-1 sm:gap-2">
             <button onClick={() => goTo('calculadora')} className="hidden md:block px-4 py-2 text-[13px] t-fg-70 hover:text-[color:var(--fg)] transition-colors cursor-pointer">
               Cómo funciona
@@ -364,21 +408,32 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ───────── La app real, apilada ───────── */}
-      <section id="showcase" className="grain relative h-screen min-h-[560px] overflow-hidden bg-[#12211a] text-[#f1e6cf]">
+      <section id="showcase" data-dark className="grain relative h-screen min-h-[560px] overflow-hidden bg-[#12211a] text-[#f1e6cf]">
         <div
           aria-hidden
           className="absolute inset-0"
           style={{ background: 'radial-gradient(70% 60% at 75% 50%, rgba(92,138,74,0.28) 0%, rgba(18,33,26,0) 70%)' }}
         />
         <div className="relative h-full max-w-[1500px] mx-auto px-5 sm:px-10 lg:px-14 flex flex-col md:flex-row md:items-center gap-8 md:gap-14 pt-24 md:pt-0 pb-8">
-          <div className="md:w-[28%] relative order-2 md:order-1 min-h-[150px]">
-            {SHOTS.map((s, i) => (
-              <div key={s.title} className={`cap-${i + 1} ${i ? 'absolute inset-x-0 top-0 opacity-0' : ''}`}>
-                <p className="font-mono text-[11px] text-[#a7c77f]">{`0${i + 1} / 03`}</p>
-                <h3 className="font-display text-[clamp(2.2rem,4vw,3.6rem)] leading-none mt-3">{s.title}</h3>
-                <p className="mt-4 text-sm sm:text-[15px] text-[#f1e6cf]/70 leading-relaxed max-w-sm">{s.text}</p>
+          <div className="md:w-[30%] order-2 md:order-1 flex flex-col md:self-stretch md:justify-center md:pb-4">
+            <div className="relative min-h-[150px] md:min-h-[190px]">
+              {SHOTS.map((s, i) => (
+                <div key={s.title} className={`cap-${i + 1} ${i ? 'absolute inset-x-0 top-0 opacity-0' : ''}`}>
+                  <p className="font-mono text-[11px] text-[#a7c77f]">{`0${i + 1} / 03`}</p>
+                  <h3 className="font-display text-[clamp(2.2rem,4vw,3.6rem)] leading-none mt-3">{s.title}</h3>
+                  <p className="mt-4 text-sm sm:text-[15px] text-[#f1e6cf]/70 leading-relaxed max-w-sm">{s.text}</p>
+                </div>
+              ))}
+            </div>
+            {wide && (
+              <div aria-hidden className="relative h-[40vh] min-h-[260px] -ml-6">
+                <SceneBoundary>
+                  <Suspense fallback={null}>
+                    <FoodScene state={foodState} active={foodActive && !reduced} />
+                  </Suspense>
+                </SceneBoundary>
               </div>
-            ))}
+            )}
           </div>
 
           <div className="relative flex-1 order-1 md:order-2 w-full">
@@ -398,7 +453,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ───────── Cierre ───────── */}
-      <section className="grain relative bg-[#2a1b11] text-[#f1e6cf] pt-32 sm:pt-44 pb-10 px-5 sm:px-10 lg:px-14 overflow-hidden">
+      <section id="cierre" data-dark className="grain relative bg-[#2a1b11] text-[#f1e6cf] pt-32 sm:pt-44 pb-10 px-5 sm:px-10 lg:px-14 overflow-hidden">
         <div
           aria-hidden
           className="absolute inset-0"
