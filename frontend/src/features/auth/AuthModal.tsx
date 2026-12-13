@@ -242,7 +242,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <div className="absolute inset-0">
             <SceneBoundary>
               <Suspense fallback={null}>
-                <CocotteScene state={sceneState} active reduced={reduced} centered />
+                <CocotteScene state={sceneState} active reduced={reduced} centered follow={false} />
               </Suspense>
             </SceneBoundary>
           </div>
@@ -348,7 +348,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       aria-label={showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                       className="absolute right-0 top-1/2 -translate-y-1/2 p-2 text-[#18251e]/45 hover:text-[#18251e] cursor-pointer"
                     >
-                      {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      {showPass ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                     </button>
                   </div>
                 </Field>

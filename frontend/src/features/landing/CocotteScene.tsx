@@ -115,7 +115,7 @@ function lathe(points: [number, number][], segments = 96, samples = 80) {
 
 const STEAM_COUNT = 16
 
-function Cocotte({ state, reduced, centered }: { state: StageState; reduced: boolean; centered: boolean }) {
+function Cocotte({ state, reduced, centered, follow }: { state: StageState; reduced: boolean; centered: boolean; follow: boolean }) {
   const root = useRef<THREE.Group>(null)
   const pot = useRef<THREE.Group>(null)
   const lid = useRef<THREE.Group>(null)
@@ -213,8 +213,8 @@ function Cocotte({ state, reduced, centered }: { state: StageState; reduced: boo
       root.current.scale.setScalar(portrait ? 0.44 : 1)
     }
     if (pot.current) {
-      pot.current.rotation.y = c.rotY + pointer.x * 0.28
-      pot.current.rotation.x = -pointer.y * 0.06
+      pot.current.rotation.y = c.rotY + (follow ? pointer.x * 0.28 : 0)
+      pot.current.rotation.x = follow ? -pointer.y * 0.06 : 0
     }
     if (lid.current) {
       lid.current.position.y = 1.0 + c.lift * 1.05
@@ -351,11 +351,13 @@ export default function CocotteScene({
   active,
   reduced,
   centered = false,
+  follow = true,
 }: {
   state: StageState
   active: boolean
   reduced: boolean
   centered?: boolean
+  follow?: boolean
 }) {
   return (
     <Canvas
@@ -367,7 +369,7 @@ export default function CocotteScene({
     >
       <Studio />
       <directionalLight position={[3, 5, 4]} intensity={0.6} color="#fff3e3" />
-      <Cocotte state={state} reduced={reduced} centered={centered} />
+      <Cocotte state={state} reduced={reduced} centered={centered} follow={follow} />
     </Canvas>
   )
 }
