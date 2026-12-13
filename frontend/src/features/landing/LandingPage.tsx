@@ -169,9 +169,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         })
         tl.to(stageState, { p: 1, duration: 10 }, 0)
         tl.to('.hero-chrome', { opacity: 0, y: -40, duration: 1.2 }, 0.2)
-        tl.to('.wordmark-front', { opacity: 0, duration: 0.6 }, 0)
-        tl.fromTo('.wordmark-back', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0)
-        tl.to('.wordmark-back', { opacity: 0.07, scale: 0.92, duration: 1.8, ease: 'power2.inOut' }, 0.6)
+        tl.fromTo('.stage-canvas', { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power2.out' }, 0.15)
+        tl.to('.wordmark-front', { opacity: 0, duration: 0.6 }, 0.35)
+        tl.fromTo('.wordmark-back', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.35)
+        tl.to('.wordmark-back', { opacity: 0.07, scale: 0.92, duration: 1.8, ease: 'power2.inOut' }, 1.0)
 
         const beats: [string, number, number][] = [
           ['.beat-1', 2.7, 4.9],
@@ -258,7 +259,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <Wordmark className="wordmark-back z-0" />
 
         {/* Objeto 3D */}
-        <div className="absolute inset-0 z-10">
+        <div className="stage-canvas absolute inset-0 z-10 opacity-0">
           <SceneBoundary>
             <Suspense fallback={null}>
               <CocotteScene state={stageState} active={sceneActive} reduced={reduced} theme={themeKey} />
