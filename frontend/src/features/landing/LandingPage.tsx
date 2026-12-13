@@ -9,6 +9,8 @@ import type { User } from '../../types/auth'
 import { EscandalloDemo } from './EscandalloDemo'
 import type { StageState } from './CocotteScene'
 import { THEMES, pickTheme } from './themes'
+import ScrollVelocity from '../../components/animated/ScrollVelocity'
+import Magnet from '../../components/animated/Magnet'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -45,7 +47,7 @@ function Wordmark({ className = '', decorative = false }: { className?: string; 
         className="font-display text-center leading-[0.8] tracking-[-0.02em] text-[27vw] md:text-[15.2vw] text-[color:var(--wm)] [mask-image:linear-gradient(to_bottom,#000_25%,rgba(0,0,0,0.25)_95%)]"
       >
         {[WORD.slice(0, 4), WORD.slice(4)].map((part, row) => (
-          <span key={row} className="block md:inline overflow-hidden">
+          <span key={row} className={`block md:inline overflow-hidden ${row ? 'text-[color:var(--wm2)]' : ''}`}>
             {part.split('').map((ch, i) => (
               <span key={i} className="wm-char inline-block">
                 {ch}
@@ -89,7 +91,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const theme = THEMES[themeKey]
   const u = theme.ui
   const cssVars = {
-    '--bg': u.bg, '--fg': u.fg, '--wm': u.wm, '--nav': u.nav, '--nav-bd': u.navBd, '--btn': u.btn, '--btn-fg': u.btnFg,
+    '--bg': u.bg, '--fg': u.fg, '--wm': u.wm, '--wm2': u.wm2, '--nav': u.nav, '--nav-bd': u.navBd, '--btn': u.btn, '--btn-fg': u.btnFg,
     '--accent': u.accent, '--accent-fg': u.accentFg, '--accent-soft': u.accentSoft,
   } as React.CSSProperties
   const root = useRef<HTMLDivElement>(null)
@@ -214,18 +216,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     { scope: root },
   )
 
-  // Botones "magnéticos"
-  const magnet = {
-    onMouseMove: (e: React.MouseEvent<HTMLElement>) => {
-      const el = e.currentTarget
-      const r = el.getBoundingClientRect()
-      gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * 0.22, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.4, ease: 'power3.out' })
-    },
-    onMouseLeave: (e: React.MouseEvent<HTMLElement>) => {
-      gsap.to(e.currentTarget, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1,0.4)' })
-    },
-  }
-
   const demoLabel = enteringDemo ? 'Preparando la cocina…' : 'Probar la demo'
 
   return (
@@ -286,14 +276,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               Escandallos, mermas y pedidos de compra para cocinas profesionales.
             </p>
             <div className="hero-fade mt-6 flex items-center gap-5">
-              <button
-                {...magnet}
-                onClick={onEnterApp}
-                disabled={enteringDemo}
-                className="px-7 py-3.5 rounded-full bg-[color:var(--accent)] hover:brightness-110 text-[color:var(--accent-fg)] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
-              >
-                {demoLabel}
-              </button>
+              <Magnet padding={50} magnetStrength={4}>
+                <button
+                  onClick={onEnterApp}
+                  disabled={enteringDemo}
+                  className="px-7 py-3.5 rounded-full bg-[color:var(--accent)] hover:brightness-110 text-[color:var(--accent-fg)] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  {demoLabel}
+                </button>
+              </Magnet>
               <button onClick={() => goTo('calculadora')} className="text-sm t-fg-80 hover:text-[color:var(--fg)] underline underline-offset-[6px] decoration-current/30 hover:decoration-current transition-colors cursor-pointer">
                 Ver cómo funciona
               </button>
@@ -342,10 +333,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         ))}
 
         {/* Raíl de progreso */}
-        <div aria-hidden className="hidden md:block absolute right-6 top-1/2 -translate-y-1/2 h-28 w-px bg-white/15">
+        <div aria-hidden className="hidden md:block absolute right-6 top-1/2 -translate-y-1/2 h-28 w-px bg-[color:var(--fg)]/15">
           <div className="rail-fill origin-top w-full h-full bg-[color:var(--accent)]" />
         </div>
       </section>
+
+      {/* ───────── Tira de ingredientes ───────── */}
+      <div aria-hidden className="relative bg-[#12211a] text-[#f1e6cf] py-6 sm:py-8 overflow-hidden border-y border-[#f1e6cf]/10">
+        <ScrollVelocity
+          texts={['Solomillo · Espárrago blanco · Trufa negra · Rodaballo · Mantequilla noisette · ', 'Fondo oscuro · Mollejas · Cebollino · Ajo negro · Aceite de oliva virgen extra · ']}
+          velocity={55}
+          className="font-display text-[clamp(2rem,5vw,4rem)] tracking-tight px-4 text-[#f1e6cf]"
+        />
+      </div>
 
       {/* ───────── Calculadora en vivo ───────── */}
       <section id="calculadora" className="relative bg-[#f4efe6] text-[#18251e] py-28 sm:py-40 px-5 sm:px-10 lg:px-14">
@@ -363,19 +363,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ───────── La app real, apilada ───────── */}
-      <section id="showcase" className="grain relative h-screen min-h-[560px] overflow-hidden bg-[#0d0b09] text-[#f2eadb]">
+      <section id="showcase" className="grain relative h-screen min-h-[560px] overflow-hidden bg-[#12211a] text-[#f1e6cf]">
         <div
           aria-hidden
           className="absolute inset-0"
-          style={{ background: 'radial-gradient(70% 60% at 75% 50%, rgba(201,115,63,0.13) 0%, rgba(13,11,9,0) 70%)' }}
+          style={{ background: 'radial-gradient(70% 60% at 75% 50%, rgba(92,138,74,0.28) 0%, rgba(18,33,26,0) 70%)' }}
         />
         <div className="relative h-full max-w-[1500px] mx-auto px-5 sm:px-10 lg:px-14 flex flex-col md:flex-row md:items-center gap-8 md:gap-14 pt-24 md:pt-0 pb-8">
           <div className="md:w-[28%] relative order-2 md:order-1 min-h-[150px]">
             {SHOTS.map((s, i) => (
               <div key={s.title} className={`cap-${i + 1} ${i ? 'absolute inset-x-0 top-0 opacity-0' : ''}`}>
-                <p className="font-mono text-[11px] text-[#e0a374]">{`0${i + 1} / 03`}</p>
+                <p className="font-mono text-[11px] text-[#a7c77f]">{`0${i + 1} / 03`}</p>
                 <h3 className="font-display text-[clamp(2.2rem,4vw,3.6rem)] leading-none mt-3">{s.title}</h3>
-                <p className="mt-4 text-sm sm:text-[15px] text-[#f2eadb]/65 leading-relaxed max-w-sm">{s.text}</p>
+                <p className="mt-4 text-sm sm:text-[15px] text-[#f1e6cf]/70 leading-relaxed max-w-sm">{s.text}</p>
               </div>
             ))}
           </div>
@@ -397,11 +397,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* ───────── Cierre ───────── */}
-      <section className="grain relative bg-[#0d0b09] text-[#f2eadb] pt-32 sm:pt-44 pb-10 px-5 sm:px-10 lg:px-14 overflow-hidden">
+      <section className="grain relative bg-[#2a1b11] text-[#f1e6cf] pt-32 sm:pt-44 pb-10 px-5 sm:px-10 lg:px-14 overflow-hidden">
         <div
           aria-hidden
           className="absolute inset-0"
-          style={{ background: 'radial-gradient(50% 60% at 50% 100%, rgba(201,115,63,0.2) 0%, rgba(13,11,9,0) 70%)' }}
+          style={{ background: 'repeating-linear-gradient(92deg, rgba(0,0,0,0.0) 0px, rgba(0,0,0,0.07) 3px, rgba(255,220,170,0.025) 9px, rgba(0,0,0,0) 14px), radial-gradient(60% 70% at 50% 100%, rgba(201,115,63,0.28) 0%, rgba(42,27,17,0) 70%)' }}
         />
         <div className="relative max-w-[1320px] mx-auto text-center">
           <h2 data-reveal className="font-display text-[clamp(3rem,9.5vw,9rem)] leading-[0.92] tracking-tight">
@@ -410,14 +410,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             Más servicio.
           </h2>
           <div data-reveal className="mt-12 sm:mt-16 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
-            <button
-              {...magnet}
-              onClick={onEnterApp}
-              disabled={enteringDemo}
-              className="px-9 py-4 rounded-full bg-[#f2eadb] hover:bg-white text-[#14110e] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
-            >
-              {demoLabel}
-            </button>
+            <Magnet padding={60} magnetStrength={4}>
+              <button
+                onClick={onEnterApp}
+                disabled={enteringDemo}
+                className="px-9 py-4 rounded-full bg-[#f1e6cf] hover:bg-white text-[#2a1b11] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+              >
+                {demoLabel}
+              </button>
+            </Magnet>
             <button onClick={() => openAuth('register')} className="px-6 py-4 text-sm text-[#f2eadb]/80 hover:text-white underline underline-offset-[6px] decoration-white/25 hover:decoration-white transition-colors cursor-pointer">
               Crear cuenta de chef
             </button>

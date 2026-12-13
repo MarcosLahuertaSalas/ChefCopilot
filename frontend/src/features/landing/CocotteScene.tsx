@@ -94,6 +94,29 @@ function makeHammeredBump() {
   return tex
 }
 
+function makeBrushedRough() {
+  const w = 256
+  const h = 512
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const g = c.getContext('2d')!
+  let seed = 11
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  }
+  for (let y = 0; y < h; y++) {
+    const v = 120 + rnd() * 90
+    g.fillStyle = `rgb(${v},${v},${v})`
+    g.fillRect(0, y, w, 1)
+  }
+  const tex = new THREE.CanvasTexture(c)
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  tex.anisotropy = 4
+  return tex
+}
+
 function makeSoftSprite() {
   const c = document.createElement('canvas')
   c.width = c.height = 128
@@ -150,24 +173,29 @@ function Cocotte({ state, reduced, centered, follow, theme }: { state: StageStat
     [],
   )
 
+  const brushed = useMemo(() => (theme.brushed ? makeBrushedRough() : null), [theme])
   const copper = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
         color: theme.body,
         metalness: 1,
-        roughness: theme.bodyRough,
-        clearcoat: 0.5,
+        roughness: brushed ? 1 : theme.bodyRough,
+        roughnessMap: brushed ?? null,
+        clearcoat: brushed ? 0.15 : 0.5,
         clearcoatRoughness: 0.22,
-        bumpMap: bump,
+        bumpMap: brushed ? null : bump,
         bumpScale: 0.45,
         envMapIntensity: 1.35,
         side: THREE.DoubleSide,
       }),
-    [bump, theme],
+    [bump, theme, brushed],
   )
   const lidMat = useMemo(() => {
     const m = copper.clone()
     m.color = new THREE.Color(theme.lid)
+    m.roughnessMap = null
+    m.roughness = 0.24
+    m.bumpMap = bump
     return m
   }, [copper, theme])
   const tin = useMemo(

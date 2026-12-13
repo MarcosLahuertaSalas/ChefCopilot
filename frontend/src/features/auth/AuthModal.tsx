@@ -226,7 +226,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}
-      className="auth-shell fixed inset-0 z-[80] flex bg-[#0d0b09] text-[#f2eadb] font-sans overflow-y-auto"
+      className="auth-shell fixed inset-0 z-[80] flex bg-[#12211a] text-[#f1e6cf] font-sans overflow-y-auto"
     >
       {/* ───────── Panel visual ───────── */}
       <aside className="grain relative hidden lg:flex lg:w-[52%] xl:w-[55%] shrink-0 flex-col justify-between p-12 overflow-hidden">
@@ -235,14 +235,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(60% 55% at 50% 55%, rgba(201,115,63,0.2) 0%, rgba(13,11,9,0) 70%), radial-gradient(120% 90% at 50% 120%, rgba(31,107,73,0.16) 0%, rgba(13,11,9,0) 60%)',
+              'radial-gradient(55% 50% at 50% 55%, rgba(200,214,190,0.22) 0%, rgba(18,33,26,0) 70%), radial-gradient(120% 90% at 50% 120%, rgba(92,138,74,0.25) 0%, rgba(18,33,26,0) 60%)',
           }}
         />
         {wide && (
           <div className="absolute inset-0">
             <SceneBoundary>
               <Suspense fallback={null}>
-                <CocotteScene state={sceneState} active reduced={reduced} centered follow={false} />
+                <CocotteScene state={sceneState} active reduced={reduced} centered follow={false} theme="acero" />
               </Suspense>
             </SceneBoundary>
           </div>
@@ -357,7 +357,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-2 py-4 rounded-full bg-[#18251e] hover:bg-[#c9733f] hover:text-[#140d08] text-[#f2eadb] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full mt-2 py-4 rounded-full bg-[#18251e] hover:bg-[#1f4d34] text-[#f2eadb] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
               >
                 {loading ? 'Un momento…' : copy.cta}
               </button>
