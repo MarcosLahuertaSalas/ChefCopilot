@@ -8,7 +8,6 @@ import { authApi } from '../../api/auth'
 import type { User } from '../../types/auth'
 import { EscandalloDemo } from './EscandalloDemo'
 import type { StageState } from './CocotteScene'
-import type { FoodState } from './FoodScene'
 import { THEMES, pickTheme } from './themes'
 import ScrollVelocity from '../../components/animated/ScrollVelocity'
 import Magnet from '../../components/animated/Magnet'
@@ -16,7 +15,6 @@ import Magnet from '../../components/animated/Magnet'
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 const CocotteScene = lazy(() => import('./CocotteScene'))
-const FoodScene = lazy(() => import('./FoodScene'))
 
 interface LandingPageProps {
   onEnterApp: () => void
@@ -99,16 +97,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const root = useRef<HTMLDivElement>(null)
   const lenis = useRef<Lenis | null>(null)
   const [stageState] = useState<StageState>(() => ({ p: 0 }))
-  const [foodState] = useState<FoodState>(() => ({ i: 0 }))
-  const [foodActive, setFoodActive] = useState(false)
   const [navDark, setNavDark] = useState(false)
-  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches)
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)')
-    const f = () => setWide(mq.matches)
-    mq.addEventListener('change', f)
-    return () => mq.removeEventListener('change', f)
-  }, [])
   const navOnDark = navDark
   useEffect(() => {
     let raf = 0
@@ -221,13 +210,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           defaults: { ease: 'power2.inOut' },
           scrollTrigger: {
             trigger: '#showcase', start: 'top top', end: '+=260%', pin: true, scrub: 0.6, anticipatePin: 1,
-            onToggle: (self) => setFoodActive(self.isActive || (self.progress > 0 && self.progress < 1)),
           },
         })
         sc.fromTo('.shot-2', { yPercent: 160, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1 }, 0.4)
           .to('.shot-1', { scale: 0.93, opacity: 0.45, duration: 1 }, 0.4)
-          .to(foodState, { i: 1, duration: 1 }, 0.4)
-          .to(foodState, { i: 2, duration: 1 }, 2)
           .to('.cap-1', { opacity: 0, y: -24, duration: 0.5 }, 0.4)
           .fromTo('.cap-2', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5 }, 0.8)
           .fromTo('.shot-3', { yPercent: 160, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1 }, 2)
@@ -415,25 +401,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           style={{ background: 'radial-gradient(70% 60% at 75% 50%, rgba(92,138,74,0.28) 0%, rgba(18,33,26,0) 70%)' }}
         />
         <div className="relative h-full max-w-[1500px] mx-auto px-5 sm:px-10 lg:px-14 flex flex-col md:flex-row md:items-center gap-8 md:gap-14 pt-24 md:pt-0 pb-8">
-          <div className="md:w-[30%] order-2 md:order-1 flex flex-col md:self-stretch md:justify-center md:pb-4">
-            <div className="relative min-h-[150px] md:min-h-[190px]">
-              {SHOTS.map((s, i) => (
-                <div key={s.title} className={`cap-${i + 1} ${i ? 'absolute inset-x-0 top-0 opacity-0' : ''}`}>
-                  <p className="font-mono text-[11px] text-[#a7c77f]">{`0${i + 1} / 03`}</p>
-                  <h3 className="font-display text-[clamp(2.2rem,4vw,3.6rem)] leading-none mt-3">{s.title}</h3>
-                  <p className="mt-4 text-sm sm:text-[15px] text-[#f1e6cf]/70 leading-relaxed max-w-sm">{s.text}</p>
-                </div>
-              ))}
-            </div>
-            {wide && (
-              <div aria-hidden className="relative h-[40vh] min-h-[260px] -ml-6">
-                <SceneBoundary>
-                  <Suspense fallback={null}>
-                    <FoodScene state={foodState} active={foodActive && !reduced} />
-                  </Suspense>
-                </SceneBoundary>
+          <div className="md:w-[28%] relative order-2 md:order-1 min-h-[150px]">
+            {SHOTS.map((s, i) => (
+              <div key={s.title} className={`cap-${i + 1} ${i ? 'absolute inset-x-0 top-0 opacity-0' : ''}`}>
+                <p className="font-mono text-[11px] text-[#a7c77f]">{`0${i + 1} / 03`}</p>
+                <h3 className="font-display text-[clamp(2.2rem,4vw,3.6rem)] leading-none mt-3">{s.title}</h3>
+                <p className="mt-4 text-sm sm:text-[15px] text-[#f1e6cf]/70 leading-relaxed max-w-sm">{s.text}</p>
               </div>
-            )}
+            ))}
           </div>
 
           <div className="relative flex-1 order-1 md:order-2 w-full">
