@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, ContactShadows } from '@react-three/drei'
 import * as THREE from 'three'
+import { THEMES, type SceneTheme } from './themes'
 
 /** Progreso compartido (0..1) que escribe el scroll y lee la escena. */
 export interface StageState {
@@ -115,7 +116,7 @@ function lathe(points: [number, number][], segments = 96, samples = 80) {
 
 const STEAM_COUNT = 16
 
-function Cocotte({ state, reduced, centered, follow }: { state: StageState; reduced: boolean; centered: boolean; follow: boolean }) {
+function Cocotte({ state, reduced, centered, follow, theme }: { state: StageState; reduced: boolean; centered: boolean; follow: boolean; theme: SceneTheme }) {
   const root = useRef<THREE.Group>(null)
   const pot = useRef<THREE.Group>(null)
   const lid = useRef<THREE.Group>(null)
@@ -152,9 +153,9 @@ function Cocotte({ state, reduced, centered, follow }: { state: StageState; redu
   const copper = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        color: '#d98550',
+        color: theme.body,
         metalness: 1,
-        roughness: 0.22,
+        roughness: theme.bodyRough,
         clearcoat: 0.5,
         clearcoatRoughness: 0.22,
         bumpMap: bump,
@@ -162,15 +163,24 @@ function Cocotte({ state, reduced, centered, follow }: { state: StageState; redu
         envMapIntensity: 1.35,
         side: THREE.DoubleSide,
       }),
-    [bump],
+    [bump, theme],
   )
+  const lidMat = useMemo(() => {
+    const m = copper.clone()
+    m.color = new THREE.Color(theme.lid)
+    return m
+  }, [copper, theme])
   const tin = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: '#d8d2c6', metalness: 1, roughness: 0.38, side: THREE.DoubleSide }),
-    [],
+    () => new THREE.MeshStandardMaterial({ color: theme.inner, metalness: 1, roughness: 0.38, side: THREE.DoubleSide }),
+    [theme],
   )
-  const brass = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: '#b98d4f', metalness: 1, roughness: 0.28, envMapIntensity: 1.2 }),
-    [],
+  const trim = useMemo(
+    () => new THREE.MeshStandardMaterial({ color: theme.trim, metalness: 1, roughness: 0.28, envMapIntensity: 1.2 }),
+    [theme],
+  )
+  const knob = useMemo(
+    () => new THREE.MeshStandardMaterial({ color: theme.knob, metalness: 1, roughness: 0.28, envMapIntensity: 1.2 }),
+    [theme],
   )
   const iron = useMemo(
     () => new THREE.MeshStandardMaterial({ color: '#1b1917', metalness: 0.7, roughness: 0.42 }),
@@ -224,7 +234,7 @@ function Cocotte({ state, reduced, centered, follow }: { state: StageState; redu
     }
     if (light.current) light.current.intensity = c.glow * 9 * (0.35 + c.lift * 0.65)
     if (glow.current) {
-      ;(glow.current.material as THREE.MeshBasicMaterial).opacity = 0.12 + c.glow * 0.3
+      ;(glow.current.material as THREE.MeshBasicMaterial).opacity = (0.12 + c.glow * 0.3) * theme.backGlow[1]
     }
 
     camera.position.set(0, c.camY, c.camZ)
@@ -255,7 +265,7 @@ function Cocotte({ state, reduced, centered, follow }: { state: StageState; redu
       <mesh ref={glow} position={[0, 0.7, -1.8]}>
         <planeGeometry args={[9, 9]} />
         <meshBasicMaterial
-          color="#ff7a2a"
+          color={theme.backGlow[0]}
           transparent
           opacity={0.2}
           depthWrite={false}
@@ -267,7 +277,7 @@ function Cocotte({ state, reduced, centered, follow }: { state: StageState; redu
       {/* halo de brasa sobre la superficie */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}>
         <planeGeometry args={[5.5, 5.5]} />
-        <meshBasicMaterial color="#ff8a3d" transparent opacity={0.28} depthWrite={false} blending={THREE.AdditiveBlending} map={sprite} />
+        <meshBasicMaterial color={theme.halo[0]} transparent opacity={theme.halo[1]} depthWrite={false} blending={THREE.AdditiveBlending} map={sprite} />
       </mesh>
 
       <group ref={pot}>
@@ -277,36 +287,36 @@ function Cocotte({ state, reduced, centered, follow }: { state: StageState; redu
         {/* aro de latón */}
         <mesh position={[0, 0.985, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.94, 0.03, 16, 96]} />
-          <meshStandardMaterial {...{ color: '#b98d4f', metalness: 1, roughness: 0.25 }} />
+          <primitive object={trim} attach="material" />
         </mesh>
         {/* asas */}
         {[-1, 1].map((s) => (
           <group key={s} position={[s * 0.99, 0.76, 0]} rotation={[0, s > 0 ? 0 : Math.PI, 0]}>
             <mesh rotation={[0, 0, -Math.PI / 2]} position={[0.14, 0, 0]} scale={[1, 1, 0.85]}>
               <torusGeometry args={[0.15, 0.04, 16, 40, Math.PI]} />
-              <primitive object={brass} attach="material" />
+              <primitive object={trim} attach="material" />
             </mesh>
             <mesh position={[0.03, 0.15, 0]}>
               <sphereGeometry args={[0.055, 24, 16]} />
-              <primitive object={brass} attach="material" />
+              <primitive object={trim} attach="material" />
             </mesh>
             <mesh position={[0.03, -0.15, 0]}>
               <sphereGeometry args={[0.055, 24, 16]} />
-              <primitive object={brass} attach="material" />
+              <primitive object={trim} attach="material" />
             </mesh>
           </group>
         ))}
 
         {/* tapa */}
         <group ref={lid} position={[0, 1.0, 0]}>
-          <mesh geometry={lidGeo} material={copper} />
+          <mesh geometry={lidGeo} material={lidMat} />
           <mesh position={[0, 0.39, 0]}>
             <cylinderGeometry args={[0.05, 0.07, 0.1, 24]} />
             <primitive object={iron} attach="material" />
           </mesh>
           <mesh position={[0, 0.5, 0]}>
             <sphereGeometry args={[0.13, 32, 24]} />
-            <primitive object={brass} attach="material" />
+            <primitive object={knob} attach="material" />
           </mesh>
         </group>
 
@@ -318,30 +328,31 @@ function Cocotte({ state, reduced, centered, follow }: { state: StageState; redu
       <group ref={steam}>
         {steamParams.map((_, i) => (
           <sprite key={i}>
-            <spriteMaterial map={sprite} color="#ffe9d2" transparent opacity={0} depthWrite={false} />
+            <spriteMaterial map={sprite} color={theme.steam} transparent opacity={0} depthWrite={false} />
           </sprite>
         ))}
       </group>
 
-      <ContactShadows position={[0, -0.002, 0]} opacity={0.6} scale={5} blur={2.8} far={1.6} resolution={512} color="#000000" />
+      <ContactShadows position={[0, -0.002, 0]} opacity={theme.shadow} scale={5} blur={2.8} far={1.6} resolution={512} color="#000000" />
     </group>
   )
 }
 
 /* ───────────── entorno de estudio (sin descargas) ───────────── */
 
-function Studio() {
+function Studio({ theme }: { theme: SceneTheme }) {
+  const L = theme.lights
   return (
-    <Environment resolution={256} frames={1}>
-      <color attach="background" args={['#0b0a09']} />
+    <Environment key={theme.envBg + L.top[0]} resolution={256} frames={1}>
+      <color attach="background" args={[theme.envBg]} />
       {/* softbox superior */}
-      <Lightformer form="rect" intensity={3.2} position={[0, 5, 1]} rotation-x={Math.PI / 2} scale={[9, 3, 1]} color="#fff1de" />
+      <Lightformer form="rect" intensity={L.top[1]} position={[0, 5, 1]} rotation-x={Math.PI / 2} scale={[9, 3, 1]} color={L.top[0]} />
       {/* tira cálida izquierda */}
-      <Lightformer form="rect" intensity={4.5} position={[-5, 1.5, 1]} rotation-y={Math.PI / 2} scale={[6, 1.6, 1]} color="#ff9a52" />
-      {/* contraluz frío derecha (verde bosque de la marca) */}
-      <Lightformer form="rect" intensity={2.2} position={[5, 1, -1]} rotation-y={-Math.PI / 2} scale={[7, 1.2, 1]} color="#7fd1a8" />
+      <Lightformer form="rect" intensity={L.warm[1]} position={[-5, 1.5, 1]} rotation-y={Math.PI / 2} scale={[6, 1.6, 1]} color={L.warm[0]} />
+      {/* contraluz derecha */}
+      <Lightformer form="rect" intensity={L.cool[1]} position={[5, 1, -1]} rotation-y={-Math.PI / 2} scale={[7, 1.2, 1]} color={L.cool[0]} />
       {/* relleno frontal suave */}
-      <Lightformer form="circle" intensity={1.2} position={[0, 1, 6]} scale={4} color="#ffffff" />
+      <Lightformer form="circle" intensity={L.fill[1]} position={[0, 1, 6]} scale={4} color={L.fill[0]} />
     </Environment>
   )
 }
@@ -352,13 +363,16 @@ export default function CocotteScene({
   reduced,
   centered = false,
   follow = true,
+  theme = 'brasa',
 }: {
   state: StageState
   active: boolean
   reduced: boolean
   centered?: boolean
   follow?: boolean
+  theme?: string
 }) {
+  const t = (THEMES[theme] ?? THEMES.brasa).scene
   return (
     <Canvas
       dpr={[1, 1.75]}
@@ -367,9 +381,9 @@ export default function CocotteScene({
       camera={{ fov: 30, position: [0, 1.35, 7.2], near: 0.1, far: 40 }}
       style={{ position: 'absolute', inset: 0 }}
     >
-      <Studio />
+      <Studio theme={t} />
       <directionalLight position={[3, 5, 4]} intensity={0.6} color="#fff3e3" />
-      <Cocotte state={state} reduced={reduced} centered={centered} follow={follow} />
+      <Cocotte state={state} reduced={reduced} centered={centered} follow={follow} theme={t} />
     </Canvas>
   )
 }

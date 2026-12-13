@@ -8,6 +8,7 @@ import { authApi } from '../../api/auth'
 import type { User } from '../../types/auth'
 import { EscandalloDemo } from './EscandalloDemo'
 import type { StageState } from './CocotteScene'
+import { THEMES, pickTheme } from './themes'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -41,7 +42,7 @@ function Wordmark({ className = '', decorative = false }: { className?: string; 
     >
       <Tag
         aria-label={decorative ? undefined : 'ChefCopilot'}
-        className="font-display text-center leading-[0.8] tracking-[-0.02em] text-[27vw] md:text-[15.2vw] text-[#e9c9a4] [mask-image:linear-gradient(to_bottom,#000_25%,rgba(0,0,0,0.25)_95%)]"
+        className="font-display text-center leading-[0.8] tracking-[-0.02em] text-[27vw] md:text-[15.2vw] text-[color:var(--wm)] [mask-image:linear-gradient(to_bottom,#000_25%,rgba(0,0,0,0.25)_95%)]"
       >
         {[WORD.slice(0, 4), WORD.slice(4)].map((part, row) => (
           <span key={row} className="block md:inline overflow-hidden">
@@ -84,6 +85,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
   const [sceneActive, setSceneActive] = useState(true)
 
+  const [themeKey] = useState(pickTheme)
+  const theme = THEMES[themeKey]
+  const u = theme.ui
+  const cssVars = {
+    '--bg': u.bg, '--fg': u.fg, '--wm': u.wm, '--nav': u.nav, '--nav-bd': u.navBd, '--btn': u.btn, '--btn-fg': u.btnFg,
+    '--accent': u.accent, '--accent-fg': u.accentFg, '--accent-soft': u.accentSoft,
+  } as React.CSSProperties
   const root = useRef<HTMLDivElement>(null)
   const lenis = useRef<Lenis | null>(null)
   const [stageState] = useState<StageState>(() => ({ p: 0 }))
@@ -221,22 +229,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const demoLabel = enteringDemo ? 'Preparando la cocina…' : 'Probar la demo'
 
   return (
-    <div ref={root} className="bg-[#0d0b09] text-[#f2eadb] font-sans selection:bg-[#c9733f]/40 overflow-x-clip">
+    <div
+      ref={root}
+      style={cssVars}
+      className="bg-[color:var(--bg)] text-[color:var(--fg)] font-sans selection:bg-[color:var(--accent)]/40 overflow-x-clip"
+    >
       {/* ───────── Navegación flotante ───────── */}
       <header className="fixed top-3 sm:top-5 inset-x-0 z-50 flex justify-center px-3 pointer-events-none">
-        <nav className="pointer-events-auto w-full max-w-[1100px] flex items-center justify-between rounded-full bg-[#14110e]/70 backdrop-blur-xl border border-white/10 pl-5 sm:pl-7 pr-2 py-2 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.6)]">
+        <nav className="pointer-events-auto w-full max-w-[1100px] flex items-center justify-between rounded-full bg-[color:var(--nav)] backdrop-blur-xl border border-[color:var(--nav-bd)] pl-5 sm:pl-7 pr-2 py-2 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.6)]">
           <span className="font-display text-[22px] sm:text-2xl leading-none tracking-tight">ChefCopilot</span>
           <div className="flex items-center gap-1 sm:gap-2">
-            <button onClick={() => goTo('calculadora')} className="hidden md:block px-4 py-2 text-[13px] text-[#f2eadb]/70 hover:text-white transition-colors cursor-pointer">
+            <button onClick={() => goTo('calculadora')} className="hidden md:block px-4 py-2 text-[13px] t-fg-70 hover:text-[color:var(--fg)] transition-colors cursor-pointer">
               Cómo funciona
             </button>
-            <button onClick={() => openAuth('login')} className="px-3 sm:px-4 py-2 text-[13px] text-[#f2eadb]/70 hover:text-white transition-colors cursor-pointer">
+            <button onClick={() => openAuth('login')} className="px-3 sm:px-4 py-2 text-[13px] t-fg-70 hover:text-[color:var(--fg)] transition-colors cursor-pointer">
               Entrar
             </button>
             <button
               onClick={onEnterApp}
               disabled={enteringDemo}
-              className="px-4 sm:px-5 py-2.5 rounded-full bg-[#f2eadb] text-[#14110e] text-[13px] font-semibold hover:bg-white transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
+              className="px-4 sm:px-5 py-2.5 rounded-full bg-[color:var(--btn)] text-[color:var(--btn-fg)] text-[13px] font-semibold hover:brightness-110 transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
             >
               {enteringDemo ? 'Preparando…' : 'Probar demo'}
             </button>
@@ -249,10 +261,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div
           aria-hidden
           className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(60% 55% at 50% 55%, rgba(201,115,63,0.16) 0%, rgba(13,11,9,0) 70%), radial-gradient(120% 90% at 50% 120%, rgba(31,107,73,0.16) 0%, rgba(13,11,9,0) 60%)',
-          }}
+          style={{ background: u.stageBg }}
         />
 
         {/* Palabra monumental: detrás del objeto (al hacer scroll) */}
@@ -262,7 +271,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="absolute inset-0 z-10">
           <SceneBoundary>
             <Suspense fallback={null}>
-              <CocotteScene state={stageState} active={sceneActive} reduced={reduced} />
+              <CocotteScene state={stageState} active={sceneActive} reduced={reduced} theme={themeKey} />
             </Suspense>
           </SceneBoundary>
         </div>
@@ -273,7 +282,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         {/* Hero: texto y llamadas a la acción */}
         <div className="hero-chrome absolute z-30 inset-x-0 bottom-0 px-5 sm:px-10 lg:px-14 pb-8 sm:pb-12 flex flex-col md:flex-row md:items-end justify-between gap-8">
           <div className="max-w-md">
-            <p className="hero-fade text-[15px] sm:text-base leading-relaxed text-[#f2eadb]/75">
+            <p className="hero-fade text-[15px] sm:text-base leading-relaxed t-fg-80">
               Escandallos, mermas y pedidos de compra para cocinas profesionales.
             </p>
             <div className="hero-fade mt-6 flex items-center gap-5">
@@ -281,19 +290,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 {...magnet}
                 onClick={onEnterApp}
                 disabled={enteringDemo}
-                className="px-7 py-3.5 rounded-full bg-[#c9733f] hover:bg-[#d8844f] text-[#140d08] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                className="px-7 py-3.5 rounded-full bg-[color:var(--accent)] hover:brightness-110 text-[color:var(--accent-fg)] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
               >
                 {demoLabel}
               </button>
-              <button onClick={() => goTo('calculadora')} className="text-sm text-[#f2eadb]/80 hover:text-white underline underline-offset-[6px] decoration-white/25 hover:decoration-white transition-colors cursor-pointer">
+              <button onClick={() => goTo('calculadora')} className="text-sm t-fg-80 hover:text-[color:var(--fg)] underline underline-offset-[6px] decoration-current/30 hover:decoration-current transition-colors cursor-pointer">
                 Ver cómo funciona
               </button>
             </div>
           </div>
 
-          <dl className="hero-fade hidden md:block font-mono text-[11px] leading-relaxed text-[#f2eadb]/55 text-right">
+          <dl className="hero-fade hidden md:block font-mono text-[11px] leading-relaxed t-fg-55 text-right">
             <div>Gala de 120 comensales</div>
-            <div className="text-[#f2eadb]/90">23,2 kg de solomillo a pedir</div>
+            <div className="t-fg-90">23,2 kg de solomillo a pedir</div>
             <div>9,6 kg de merma rescatada</div>
           </dl>
         </div>
@@ -327,14 +336,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             className={`${b.n} absolute z-30 left-5 right-5 bottom-7 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:w-[min(30vw,420px)] ${b.side} pointer-events-none`}
           >
             <h2 className="beat-in opacity-0 font-display text-[clamp(2.1rem,4.6vw,4.2rem)] leading-[1.02] tracking-tight">{b.title}</h2>
-            <p className="beat-in opacity-0 mt-4 text-sm sm:text-[15px] leading-relaxed text-[#f2eadb]/70">{b.text}</p>
-            <p className="beat-in opacity-0 mt-5 font-mono text-[11px] text-[#e0a374]">{b.stat}</p>
+            <p className="beat-in opacity-0 mt-4 text-sm sm:text-[15px] leading-relaxed t-fg-70">{b.text}</p>
+            <p className="beat-in opacity-0 mt-5 font-mono text-[11px] text-[color:var(--accent-soft)]">{b.stat}</p>
           </div>
         ))}
 
         {/* Raíl de progreso */}
         <div aria-hidden className="hidden md:block absolute right-6 top-1/2 -translate-y-1/2 h-28 w-px bg-white/15">
-          <div className="rail-fill origin-top w-full h-full bg-[#c9733f]" />
+          <div className="rail-fill origin-top w-full h-full bg-[color:var(--accent)]" />
         </div>
       </section>
 

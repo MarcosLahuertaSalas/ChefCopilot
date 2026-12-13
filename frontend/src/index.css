@@ -121,3 +121,8 @@ body {
   box-shadow: 0 6px 20px rgba(201, 115, 63, 0.45);
   cursor: grab;
 }
+
+.t-fg-55 { color: color-mix(in srgb, var(--fg) 55%, transparent); }
+.t-fg-70 { color: color-mix(in srgb, var(--fg) 70%, transparent); }
+.t-fg-80 { color: color-mix(in srgb, var(--fg) 82%, transparent); }
+.t-fg-90 { color: color-mix(in srgb, var(--fg) 92%, transparent); }
